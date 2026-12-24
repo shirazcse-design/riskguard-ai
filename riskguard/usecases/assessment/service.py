@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import argparse
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 from uuid import uuid4
 
-from riskguard.agents.specs import UC1_ASSESSOR
+from riskguard.agents.specs import UC1_ASSESSOR, UC1_LIVE, AgentSpec, Design
 from riskguard.config import REPO_ROOT
 from riskguard.harness.agent_run import PAID_RUN_LOCK, AlreadyInReview
 from riskguard.harness.recording import RecordingModel
@@ -55,6 +56,11 @@ INJECTION = re.compile(
 )
 
 
+type Investigate = Callable[
+    [CaseFile, ScoringResult, Callable[[AssessmentOutput], list[str]]], LoopResult
+]
+
+
 class AssessmentResult(StrictModel):
     run_id: Identifier
     case_id: Identifier
@@ -65,6 +71,7 @@ class AssessmentResult(StrictModel):
     proposed_tier: RiskTier
     unresolved_questions: list[str] = []
     problems: list[str] = []
+    repaired: bool = False  # the first answer failed a check and was corrected
     draft_id: Identifier | None = None
     agent_name: str
     agent_version: str
@@ -118,6 +125,11 @@ def verify(
                 if item.control not in record.control_families:
                     problems.append(f"{label}: {quote.source_id} is about another control")
                 good.append(record)
+        if not item.rationale.strip():
+            problems.append(f"{label}: give a rationale")
+        about = [e for e in file.evidence if item.control in e.control_families]
+        if item.evidence_state is EvidenceState.CONFLICTING and len(about) < 2:
+            problems.append(f"{label}: CONFLICTING needs two sources, and this control has fewer")
         if item.status is FindingStatus.INSUFFICIENT_EVIDENCE:
             if item.evidence_state is EvidenceState.SUFFICIENT:
                 problems.append(f"{label}: INSUFFICIENT_EVIDENCE needs a matching evidence_state")
@@ -182,7 +194,10 @@ def assess_vendor(
     budget: RunBudget | None = None,
     requested_by: str | None = None,
     mode: Literal["live", "replay", "scripted"] = "scripted",
+    spec: AgentSpec = UC1_ASSESSOR,
+    investigate: Investigate | None = None,
 ) -> AssessmentResult:
+    """`spec` and `investigate` exist for experiments; the app always uses the defaults."""
     context, tracer = session.context, session.tracer
     file = session.store.get_case(context.principal.tenant_id, context.case_id or "")
     if file is None:
@@ -193,7 +208,7 @@ def assess_vendor(
         for a in waiting
     ):
         raise AlreadyInReview("this case already has a draft waiting for review")
-    spec, run_id = UC1_ASSESSOR, f"run-{uuid4().hex[:12]}"
+    run_id = f"run-{uuid4().hex[:12]}"
     versions = {
         "use_case": "uc1", "case_id": file.case.case_id, "run_id": run_id,
         "foundry_agent": spec.name, "foundry_agent_version": agent_version,
@@ -216,21 +231,27 @@ def assess_vendor(
         scoring = score_case(file, tracer=tracer)
         open_controls = [o.control_family.value for o in scoring.controls if not o.finding]
         decided = frozenset(o.control_family for o in scoring.controls if o.finding)
-        loop = run_agent(
-            TracedModel(model, tracer),
-            session,
-            f"Assess vendor case {file.case.case_id}. Controls the policy rules could not decide: "
-            f"{', '.join(open_controls) or 'none'}.",
-            AssessmentOutput,
-            lambda output: verify(output, file, session, decided),
-            allowed_tools=frozenset(t.value for t in spec.tools),
-            budget=budget,
-            purpose="uc1.assess",
-            prompt_version=spec.prompt_version,
-        )
+        if investigate:
+            loop = investigate(file, scoring, lambda output: verify(output, file, session, decided))
+        else:
+            loop = run_agent(
+                TracedModel(model, tracer),
+                session,
+                f"Assess vendor case {file.case.case_id}. "
+                "Controls the policy rules could not decide: "
+                f"{', '.join(open_controls) or 'none'}.",
+                AssessmentOutput,
+                lambda output: verify(output, file, session, decided),
+                allowed_tools=frozenset(t.value for t in spec.tools),
+                budget=budget,
+                purpose="uc1.assess",
+                prompt_version=spec.prompt_version,
+            )
         with tracer.span("verify.output", as_type="guardrail") as span:
             span.update(output={"passed": loop.output is not None, "problems": loop.problems})
-        result = _finish(loop, file, session, scoring, run_id, agent_version, model.name, trace_id)
+        result = _finish(
+            loop, file, session, scoring, run_id, agent_version, model.name, trace_id, spec
+        )
         root.update(
             output={
                 "stop_reason": result.stop_reason.value,
@@ -254,13 +275,14 @@ def assess_vendor(
 
 def _finish(
     loop: LoopResult, file: CaseFile, session: RunSession, scoring: ScoringResult,
-    run_id: str, agent_version: str, model_name: str, trace_id: str | None,
+    run_id: str, agent_version: str, model_name: str, trace_id: str | None, spec: AgentSpec,
 ) -> AssessmentResult:  # fmt: skip
     result = AssessmentResult(
         run_id=run_id, case_id=file.case.case_id, stop_reason=loop.stop_reason,
         findings=[o.finding for o in scoring.controls if o.finding],
         policy_tier=scoring.heuristic.tier, proposed_tier=scoring.proposed_tier,
-        problems=loop.problems, agent_name=UC1_ASSESSOR.name, agent_version=agent_version,
+        problems=loop.problems, repaired=loop.repaired, agent_name=spec.name,
+        agent_version=agent_version,
         model=model_name, tool_calls=loop.usage.tool_calls, model_calls=loop.model_calls,
         tokens=loop.usage.tokens, cost_usd=loop.cost_usd, seconds=loop.usage.elapsed_seconds,
         trace_id=trace_id,
@@ -345,6 +367,21 @@ def live_session(case_id: str, store: Store, tracer: Tracer | None = None) -> Ru
     )
 
 
+def run_design(
+    design: Design, agent: Callable[[AgentSpec], Any], session: RunSession, **kw: Any
+) -> AssessmentResult:
+    """One live run of a UC1 design. `agent` gives the published Foundry agent for a spec."""
+    from riskguard.usecases.assessment.multi import multi_agent
+
+    lead, version = agent(design.lead), agent(design.lead).entry.version
+    if design.specialist:
+        version += f" (specialist v{agent(design.specialist).entry.version})"
+    return assess_vendor(
+        lead, session, agent_version=version, mode="live", spec=design.lead,
+        investigate=multi_agent(design, agent, session) if design.specialist else None, **kw,
+    )  # fmt: skip
+
+
 class LiveAssessor:
     """Runs the published Foundry agent, traced in Langfuse. PAID. One run at a time."""
 
@@ -355,18 +392,25 @@ class LiveAssessor:
 
         settings = get_settings()
         self.tracer = LangfuseTracer.from_settings(settings)
-        self._agent = FoundryAgent.from_settings(settings, UC1_ASSESSOR)
+        self._agents = {s.name: FoundryAgent.from_settings(settings, s) for s in UC1_LIVE.agents}
 
     def __call__(
         self, case_id: str, store: Store, requested_by: str | None = None, *, record: bool = False
     ) -> AssessmentResult:
         with PAID_RUN_LOCK:
             session = live_session(case_id, store, self.tracer)
-            model = RecordingModel(self._agent)
-            version = self._agent.entry.version
-            result = assess_vendor(
-                model, session, agent_version=version, requested_by=requested_by, mode="live"
-            )
+            if record and UC1_LIVE.specialist:
+                raise ValueError("only a single-agent run can be recorded for replay")
+            lead = self._agents[UC1_LIVE.lead.name]
+            model, version = RecordingModel(lead), lead.entry.version
+            if record:
+                result = assess_vendor(
+                    model, session, agent_version=version, requested_by=requested_by, mode="live"
+                )
+            else:
+                result = run_design(
+                    UC1_LIVE, lambda s: self._agents[s.name], session, requested_by=requested_by
+                )
             self.tracer.flush()
         if record:
             model.save("uc1", case_id, agent=UC1_ASSESSOR.name, version=version)

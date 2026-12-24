@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from riskguard.app.auth import PERSONAS, Sessions
+from riskguard.app.evaluation_routes import add_evaluation_routes
 from riskguard.app.scope import CaseScopeRequest, new_case_from, signed_in
 from riskguard.app.usecase_routes import RunRequest, add_routes
 from riskguard.config import Settings
@@ -75,6 +76,7 @@ def create_app(
     sessions, tracer, live = Sessions(), tracer or NoopTracer(), live or {}
     app.state.sessions, app.state.store = sessions, store
     add_routes(app, store, rag, tracer, live)
+    add_evaluation_routes(app)
 
     def allow(user: Principal, action: Action, case_id: str | None = None) -> None:
         require(user, action, tenant_id=user.tenant_id, case_id=case_id)

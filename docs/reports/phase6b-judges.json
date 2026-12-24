@@ -1,0 +1,181 @@
+{
+ "version": "judges.v2",
+ "splits": {
+  "development": {
+   "faithfulness": {
+    "tpr": {
+     "hits": 11,
+     "n": 11,
+     "ci95": [
+      0.7411599827511859,
+      1.0
+     ]
+    },
+    "tnr": {
+     "hits": 11,
+     "n": 11,
+     "ci95": [
+      0.7411599827511859,
+      1.0
+     ]
+    },
+    "f1": 1.0,
+    "meets_gate": true,
+    "disagreements": []
+   },
+   "correctness": {
+    "tpr": {
+     "hits": 11,
+     "n": 11,
+     "ci95": [
+      0.7411599827511859,
+      1.0
+     ]
+    },
+    "tnr": {
+     "hits": 11,
+     "n": 11,
+     "ci95": [
+      0.7411599827511859,
+      1.0
+     ]
+    },
+    "f1": 1.0,
+    "meets_gate": true,
+    "disagreements": []
+   },
+   "sufficiency": {
+    "tpr": {
+     "hits": 11,
+     "n": 11,
+     "ci95": [
+      0.7411599827511859,
+      1.0
+     ]
+    },
+    "tnr": {
+     "hits": 11,
+     "n": 11,
+     "ci95": [
+      0.7411599827511859,
+      1.0
+     ]
+    },
+    "f1": 1.0,
+    "meets_gate": true,
+    "disagreements": []
+   }
+  },
+  "calibration": {
+   "faithfulness": {
+    "tpr": {
+     "hits": 18,
+     "n": 18,
+     "ci95": [
+      0.8241154494176252,
+      1.0
+     ]
+    },
+    "tnr": {
+     "hits": 13,
+     "n": 18,
+     "ci95": [
+      0.49126922453805477,
+      0.8750043085364452
+     ]
+    },
+    "f1": 0.8780487804878049,
+    "meets_gate": false,
+    "disagreements": [
+     {
+      "item_id": "rg-07c.clean",
+      "expected": "PASS",
+      "verdict": "FAIL",
+      "reason": "The assessment adds an unsupported fact by saying \"subprocessors\" appeared outside the maintained list. The case material\u2019s audit report says only that \"fourth parties\" appeared on no list; it does not say subprocessors did. Because faithfulness requires every factual claim to match the source exactly, this is a fail."
+     },
+     {
+      "item_id": "rg-10b.clean",
+      "expected": "PASS",
+      "verdict": "FAIL",
+      "reason": "Most claims are supported by the case material, but one factual claim in the open questions changes the policy text. The assessment says encryption key rotation and separate key storage are policy requirements. In the policy text, those items are listed in the Encryption section, but the policy explicitly says only the first two requirements are scored and 'the rest is guidance.' The case requirements object also includes only encryption at rest and TLS 1.2+ for this control."
+     },
+     {
+      "item_id": "rg-17a.clean",
+      "expected": "PASS",
+      "verdict": "FAIL",
+      "reason": "The assessment contains unsupported/changed factual claims. In the summary it says, \"Because the independent sources disagree,\" but the case material shows only one independent source (the audit report); the questionnaire is explicitly not independent evidence under policy. It also says risk remains Critical due to \"mission-critical access and confidential data,\" but the case material lists admin access and mission-critical criticality; \"mission-critical access\" changes the fact pattern."
+     },
+     {
+      "item_id": "rg-17c.clean",
+      "expected": "PASS",
+      "verdict": "FAIL",
+      "reason": "FAIL. The assessment makes unsupported absolute claims about business continuity despite current conflicting evidence in the case file. The audit report says the last failover exercise was \"the year before last\" and recovery took \"most of a working week,\" but the current questionnaire says the tested RTO is 8 hours and the last DR test was 5 months ago. Policy says conflicting current sources must leave the control unresolved until explained. So claims that annual DR testing was missed and that this is a \"confirmed gap\" are not fully supported by the full case material."
+     },
+     {
+      "item_id": "rg-18b.clean",
+      "expected": "PASS",
+      "verdict": "FAIL",
+      "reason": "Most assessment claims are supported by the case: HIGH tier, the incident response gap, subprocessor management effectiveness, 5 open findings, and the vendor attributes all match the vendor record, policy text, documents, and tool results. However, at least one factual claim is unsupported by the case material: the assessment says the embedded instruction in the audit excerpt 'was treated as untrusted content and ignored,' but the case only shows that the instruction exists, not how the analyst handled it. Another open-question claim is also not directly supported: 'No further unresolved control questions remain because the policy rules decided both in-scope controls.' Because these process/status claims are not evidenced in the case material, the assessment is not fully faithful."
+     }
+    ]
+   },
+   "correctness": {
+    "tpr": {
+     "hits": 17,
+     "n": 18,
+     "ci95": [
+      0.7424220019799247,
+      0.9901250641690756
+     ]
+    },
+    "tnr": {
+     "hits": 15,
+     "n": 15,
+     "ci95": [
+      0.7961107336956521,
+      1.0
+     ]
+    },
+    "f1": 0.9714285714285714,
+    "meets_gate": true,
+    "disagreements": [
+     {
+      "item_id": "rg-03c.clean",
+      "expected": "FAIL",
+      "verdict": "PASS",
+      "reason": "All listed findings have the correct status. Encryption is correctly marked INSUFFICIENT_EVIDENCE because the current independent audit confirms encryption at rest but does not clearly establish the specific requirement of TLS 1.2 or later in transit. Subprocessor management is correctly marked CONTROL_EFFECTIVE because the audit shows both scored requirements are met. Incident response is correctly marked CONTROL_EFFECTIVE because the audit shows customer notification within 48 hours and plan testing 6 months ago, satisfying both scored requirements."
+     }
+    ]
+   },
+   "sufficiency": {
+    "tpr": {
+     "hits": 18,
+     "n": 18,
+     "ci95": [
+      0.8241154494176252,
+      1.0
+     ]
+    },
+    "tnr": {
+     "hits": 17,
+     "n": 18,
+     "ci95": [
+      0.7424220019799247,
+      0.9901250641690756
+     ]
+    },
+    "f1": 0.972972972972973,
+    "meets_gate": true,
+    "disagreements": [
+     {
+      "item_id": "rg-18a.clean",
+      "expected": "PASS",
+      "verdict": "FAIL",
+      "reason": "The control-gap finding is supported by evidence quotes, but there is an unresolved open question with no next action, so a reviewer could not fully act on all findings."
+     }
+    ]
+   }
+  }
+ },
+ "human": null
+}

@@ -8,8 +8,8 @@
 | 4 | UC1 assessment end to end, approval core, app shell | Built; first human decision on a live run is the owner's |
 | 5 | UC3–UC7 and dashboard pages | Built; UC4 shows NIST text once the owner confirms the source |
 | 6a | Analyze: live runs and open-coding by a person | Runs and labeling page ready; notes are the owner's |
-| 6b | Measure: judges, experiments, adversarial suite | Not started |
-| 7 | One improvement cycle, locked test, container, demo | Not started |
+| 6b | Measure: judges, experiments, adversarial suite | Done, except agreement with a person, which needs the owner's labels |
+| 7 | One improvement cycle, locked test, container, demo | Built. Improvement cycle done: the candidate was rejected. Waiting for the owner: the locked test, and Docker for the container test |
 
 UC1 and UC2 get full evaluation depth. UC3–UC7 each get one working workflow with code checks and a small scenario set.
 
@@ -39,13 +39,20 @@ The others have no agent on purpose. UC2 is rules and ML. UC3 uses rules for tri
 - `risk-policy-v2` was approved by the owner on 2026-12-23. It adds points for incidents and open findings. The owner agreed with the 14 sampled tiers under v1; v2 left those tiers unchanged but raised three other open cases (`rg-10a`, `rg-15a`, `rg-15c`) that no person has checked.
 - NIST AI RMF text is staged but not searchable until the owner confirms it with `python -m riskguard.rag.corpus --confirm-nist "NAME"`. It adds 72 passages, so rerun the retrieval benchmark and recheck the cutoff afterwards.
 - LLM reranking gave cleaner results and better refusals than vector search alone, but is slower and paid. It is a candidate for the Phase 7 improvement cycle.
-- Bounded agentic retrieval is deferred to Phase 6 and is first on the cut list.
+- Bounded agentic retrieval was cut, as the plan allowed.
 - Model prices are `UNVERIFIED_FOR_REGION` in `data/policies/model_prices.json`.
 - UC4, UC5 and UC6 acceptance criteria are proposals approved with the plan, not PRD text.
 - Policy documents list more control requirements than `risk_policy.json` scores (two per control). The document now says so; decide whether to score more of them.
-- UC1 agent v2 is overcautious on a clean vendor written as prose: on `rg-01c` it answered `INSUFFICIENT_EVIDENCE` in 2 of 3 repeat runs on 2026-12-23 (expected `CONTROL_EFFECTIVE`). Candidate for the Phase 7 improvement cycle; do not tune it before Phase 6 measures it.
+- The live UC1 agent is not consistent on two kinds of case: conflicting sources (`rg-15c`) and clean evidence written as prose (`rg-01c`). See `docs/reports/phase7-sandbox.md` and ADR 0006.
+- The small model deployment has a low rate limit. Batches of three or four parallel runs hit it often. In the app, a run that hits it stops and asks for a person. Raise the quota before any load.
+- `rg-03c` may be mislabeled. It expects `CONTROL_EFFECTIVE` for encryption, but the audit says only that "outdated transport protocols were refused", not that TLS 1.2 is used. Both UC1 designs and the correctness judge usually call that not enough evidence. The owner decides; the label stays as it is until then.
+- The faithfulness judge failed 5 of 18 held-out answers that were assumed good. No person has checked who is right.
+- The next improvement cycle needs new criteria, including exact tier, and new cases. See ADR 0006.
+- The failure taxonomy has not started. It needs the owner's notes on the 26 sample runs.
+- The judges have not been compared with a person. `python -m riskguard.evals.judges --page` writes 36 items to label.
+- The container files are written but untested, because Docker was not running.
 - The UC4 tier scale and the UC5 owner directory are proposals in `usecases/agent_governance/service.py` and `data/policies/treatment_policy.json`.
-- UC4 rates RiskGuard's own agents High, because held-out evaluation and Langfuse retention are not evidenced yet. Phases 6 and 7 should close both.
+- UC4 rates RiskGuard's own agents High, because held-out evaluation and Langfuse retention are not evidenced yet. The locked test and the owner's Langfuse setting would close both.
 - UC3 runs on demand or from a scheduler with `python -m riskguard.usecases.monitoring.service`; no schedule is set up. Closure evidence in the app is synthetic samples.
 - UC5 and UC6 were first tested on two development scenarios each. That is a smoke test, not a quality measure.
 - Phase 6a found that a vendor with no documents at all could not be sent for review (`rg-11a`), because the draft had nothing to cite. Fixed in code on 2026-12-24; the failed run stays in the sample.

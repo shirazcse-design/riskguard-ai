@@ -1,7 +1,7 @@
 name: ci
 
-# Offline checks only: no credentials, no paid inference. Golden regression and release gates
-# join this workflow in Phase 6, when the evaluation suite exists.
+# Offline checks only: no credentials, no paid inference. The gates are recomputed from code and
+# saved runs. Live evaluation and the locked test are run by hand.
 on:
   push:
     branches: [main]
@@ -31,6 +31,8 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q -m "not live"
+      - run: python -m riskguard.datagen.build --check
+      - run: python -m riskguard.evals.gates
 
   security:
     runs-on: ubuntu-latest

@@ -15,7 +15,7 @@ import json
 import time
 from typing import Any
 
-from riskguard.agents.specs import SPECS, AgentSpec, definition_hash
+from riskguard.agents.specs import EXPERIMENTS, SPECS, AgentSpec, definition_hash
 from riskguard.config import REPO_ROOT, Settings, get_settings
 from riskguard.providers.base import ModelRequest, ModelTurn, ToolCallRequest
 from riskguard.providers.foundry import _chat_usage, _PaidCaller
@@ -168,7 +168,7 @@ def main() -> int:
     settings = get_settings()
     client = project_client(settings)
     in_foundry = {a.name for a in client.agents.list()}
-    for spec in SPECS.values():
+    for spec in [*SPECS.values(), *EXPERIMENTS.values()]:
         deployment = deployment_for(settings, spec.tier)
         try:
             entry = published(spec, deployment)

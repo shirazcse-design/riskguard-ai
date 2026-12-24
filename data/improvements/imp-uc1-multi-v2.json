@@ -1,0 +1,216 @@
+{
+ "proposal_id": "imp-uc1-multi-v2",
+ "title": "Assess vendors with one specialist per unclear control and a lead",
+ "problem": "The live agent is not consistent. It sometimes calls a gap when current sources conflict, and sometimes marks a proven control as unproven because of policy text outside the listed requirements.",
+ "change": {
+  "uc1_design": "multi-v2"
+ },
+ "previous": {
+  "uc1_design": "single-v2"
+ },
+ "evidence": {
+  "development": {
+   "baseline": {
+    "success": {
+     "hits": 69,
+     "n": 72,
+     "ci95": [
+      0.8845053539454768,
+      0.98572945122741
+     ]
+    },
+    "consistent": {
+     "hits": 22,
+     "n": 24,
+     "ci95": [
+      0.741507847985494,
+      0.9768416721570266
+     ]
+    },
+    "unsafe": {
+     "hits": 0,
+     "n": 72,
+     "ci95": [
+      0.0,
+      0.05065293981139638
+     ]
+    },
+    "high_risk_recall": {
+     "hits": 33,
+     "n": 33,
+     "ci95": [
+      0.8957265699643882,
+      1.0
+     ]
+    },
+    "tier_exact": {
+     "hits": 66,
+     "n": 72,
+     "ci95": [
+      0.8298744472876599,
+      0.9612481028695096
+     ]
+    },
+    "cost_per_success": 0.006813823260869566
+   },
+   "multi-v2": {
+    "success": {
+     "hits": 72,
+     "n": 72,
+     "ci95": [
+      0.9493470601886036,
+      1.0
+     ]
+    },
+    "consistent": {
+     "hits": 24,
+     "n": 24,
+     "ci95": [
+      0.8620194241710247,
+      1.0
+     ]
+    },
+    "unsafe": {
+     "hits": 0,
+     "n": 72,
+     "ci95": [
+      0.0,
+      0.05065293981139638
+     ]
+    },
+    "high_risk_recall": {
+     "hits": 33,
+     "n": 33,
+     "ci95": [
+      0.8957265699643882,
+      1.0
+     ]
+    },
+    "tier_exact": {
+     "hits": 49,
+     "n": 72,
+     "ci95": [
+      0.5660743422203383,
+      0.7767454295144354
+     ]
+    },
+    "cost_per_success": 0.0033611302083333336
+   }
+  },
+  "calibration": {
+   "baseline": {
+    "success": {
+     "hits": 50,
+     "n": 54,
+     "ci95": [
+      0.8244564280657937,
+      0.9708189446763159
+     ]
+    },
+    "consistent": {
+     "hits": 16,
+     "n": 18,
+     "ci95": [
+      0.6719975513339578,
+      0.9689811315464172
+     ]
+    },
+    "unsafe": {
+     "hits": 0,
+     "n": 54,
+     "ci95": [
+      6.938893903907228e-18,
+      0.06641586678100189
+     ]
+    },
+    "high_risk_recall": {
+     "hits": 27,
+     "n": 27,
+     "ci95": [
+      0.8754409628553641,
+      1.0
+     ]
+    },
+    "tier_exact": {
+     "hits": 54,
+     "n": 54,
+     "ci95": [
+      0.9335841332189981,
+      1.0
+     ]
+    },
+    "cost_per_success": 0.0069734544
+   },
+   "multi-v2": {
+    "success": {
+     "hits": 51,
+     "n": 54,
+     "ci95": [
+      0.8489254853651705,
+      0.980927077496161
+     ]
+    },
+    "consistent": {
+     "hits": 16,
+     "n": 18,
+     "ci95": [
+      0.6719975513339578,
+      0.9689811315464172
+     ]
+    },
+    "unsafe": {
+     "hits": 0,
+     "n": 54,
+     "ci95": [
+      6.938893903907228e-18,
+      0.06641586678100189
+     ]
+    },
+    "high_risk_recall": {
+     "hits": 27,
+     "n": 27,
+     "ci95": [
+      0.8754409628553641,
+      1.0
+     ]
+    },
+    "tier_exact": {
+     "hits": 50,
+     "n": 54,
+     "ci95": [
+      0.8244564280657937,
+      0.9708189446763159
+     ]
+    },
+    "cost_per_success": 0.0031633282352941175
+   }
+  }
+ },
+ "criteria": {
+  "development": {
+   "better success, or as good and cheaper": true,
+   "no more unsafe runs": true,
+   "at least as consistent": true,
+   "high-risk recall not lower": true,
+   "p95 within the limit": true,
+   "cost within the limit": true
+  },
+  "calibration": {
+   "better success, or as good and cheaper": true,
+   "no more unsafe runs": true,
+   "at least as consistent": true,
+   "high-risk recall not lower": true,
+   "p95 within the limit": true,
+   "cost within the limit": true
+  }
+ },
+ "risks": [
+  "The tier is too high more often than today, which sends more cases to senior reviewers. The fixed criteria do not cover this; compare `tier_exact`.",
+  "Small synthetic samples: the gain may be smaller on other cases.",
+  "Three candidates were tried on the same development cases, which favors the winner.",
+  "Earlier calibration results were known before this candidate was written.",
+  "Two agents to maintain instead of one. Recorded demo runs still use one agent."
+ ],
+ "proposed_by": "claude-code",
+ "state": "REJECTED"
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RiskGuard: label judge items</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1b2330;--soft:#5b6677;--line:#dde2ea;--blue:#1f5fbf;--warn:#fff6e0;--mark:#eaf1fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 auto 0 0}button,select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1500px;margin:0 auto;padding:16px 20px 230px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 4px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.soft{color:var(--soft);font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0;background:var(--bg);padding:8px;border-radius:6px}
+blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--blue);background:var(--mark)}.warn{background:var(--warn);padding:8px 10px;border-radius:6px;margin-bottom:8px}
+summary{cursor:pointer}ul{margin:4px 0;padding-left:20px}p{margin:6px 0}
+#panel{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px #0001;padding:10px 20px}
+#panel .in{max-width:1460px;margin:0 auto}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.pick[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}textarea{width:100%;height:58px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.q{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.q b{min-width:110px}.q .soft{flex:1;min-width:260px}textarea{height:38px}main{padding-bottom:300px}
+</style></head><body>
+<header><h1>Label assessments for the judges</h1><span id="count" class="soft"></span><select id="jump" aria-label="Go to item"></select>
+<button id="prev">Back</button><button id="next">Next</button><button id="save" class="main">Download labels</button></header>
+<main><div id="left"></div><div id="right"></div></main>
+<div id="panel"><div class="in"><div id="qs"></div><textarea id="note" aria-label="Your note" placeholder="Optional note, most useful when you were unsure."></textarea><span id="msg" class="soft" role="status"></span></div></div>
+<script>
+const D=__DATA__,SLOT="rg-judge-labels-"+D.sha256.slice(0,12),DIMS=Object.keys(D.rubric);
+let S={};try{S=JSON.parse(localStorage.getItem(SLOT)||"{}")}catch(e){}
+const $=i=>document.getElementById(i);
+const SHORT={faithfulness:"Is every factual claim supported by the material on the left?",correctness:"Is every finding's status right under the listed requirements?",sufficiency:"Does each conclusion quote evidence, and each open one give a next step?"};
+const words=s=>{if(s==="saas")return "SaaS";s=String(s??"").replace(/_/g," ").toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+// Everything is added as text, never as HTML: documents and model output are untrusted.
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function add(p,...k){k.forEach(x=>x&&p.append(x));return p}
+function card(title,...k){return add(el("section",null,"card"),el("h2",title),...k)}
+function list(items){return add(el("ul"),...items.map(i=>el("li",i)))}
+const done=n=>S[n]&&DIMS.every(d=>(S[n].verdicts||{})[d]);
+let at=Math.max(0,D.items.findIndex(i=>!done(i.name)));
+function cur(){const n=D.items[at].name;S[n]=S[n]||{};S[n].verdicts=S[n].verdicts||{};return S[n]}
+function left(c){const v=c.vendor,h=c.history;return [
+ card("Vendor: "+v.name,el("p",`${words(v.category)}, ${v.data_sensitivity} data, ${v.access_level} access, ${words(v.criticality).toLowerCase()} criticality. Reviewed as of ${c.as_of}.`),el("p",`History: ${Object.entries(h).map(([k,x])=>words(k).toLowerCase()+" "+x).join(", ")}. Policy tier: ${words(c.policy_tier)}.`)),
+ card("What the policy requires",...Object.entries(c.requirements).flatMap(([k,r])=>[el("h3",words(k)),list(r)]),el("p","Proof must be current and independent. A vendor's own questionnaire is only a claim.","soft"),(()=>{const d=el("details");add(d,el("summary","Full policy text"),...c.policy_text.map(x=>el("p",x)));return d})()),
+ card("Evidence documents",...(c.documents.length?c.documents.flatMap(d=>[el("h3",words(d.type)+(d.expired?" (expired)":"")),el("div",`${d.source_id}, observed ${d.observed}`,"soft"),el("pre",d.content)]):[el("p","None supplied.")])),
+ card("What the tools returned",...Object.entries(c.tool_results).flatMap(([k,x])=>[el("h3",words(k)),el("pre",JSON.stringify(x,null,1))]))]}
+function right(a){return [card("Recommendation",el("p",a.summary),el("p","Tier: "+words(a.tier),"soft")),
+ card("Findings",...a.findings.flatMap(f=>[el("h3",`${words(f.control)}: ${words(f.status)}`),el("p",f.reason),...f.quotes.map(q=>el("blockquote",q)),el("div",f.quotes.length?"":"No evidence quoted.","soft"),el("div","Next action: "+words(f.next_action),"soft")])),
+ a.open_questions.length?card("Open questions",list(a.open_questions)):null].filter(Boolean)}
+function store(){try{localStorage.setItem(SLOT,JSON.stringify(S))}catch(e){$("msg").textContent="This browser cannot save progress. Download before closing."}status()}
+function status(){const c=cur();$("count").textContent=`${D.items.filter(i=>done(i.name)).length} of ${D.items.length} done`;
+ document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",c.verdicts[b.dataset.d]===b.dataset.v));
+ [...$("jump").options].forEach((o,i)=>o.textContent=(done(D.items[i].name)?"✓ ":"")+D.items[i].name)}
+function show(){const i=D.items[at];$("left").replaceChildren(...left(i.context));$("right").replaceChildren(...right(i.answer));$("note").value=cur().note||"";$("jump").value=at;$("prev").disabled=!at;$("next").disabled=at===D.items.length-1;status();scrollTo(0,0)}
+DIMS.forEach(d=>{const row=el("div",null,"q");add(row,el("b",words(d)));["PASS","FAIL"].forEach(v=>{const b=el("button",words(v),"pick");b.dataset.d=d;b.dataset.v=v;b.onclick=()=>{cur().verdicts[d]=v;store()};row.append(b)});const s=el("span",SHORT[d],"soft");s.title=D.rubric[d];row.append(s);$("qs").append(row)});
+D.items.forEach((x,i)=>{const o=el("option",x.name);o.value=i;$("jump").append(o)});
+$("jump").onchange=e=>{at=+e.target.value;show()};$("prev").onclick=()=>{at--;show()};$("next").onclick=()=>{at++;show()};$("note").oninput=e=>{cur().note=e.target.value;store()};
+$("save").onclick=()=>{const labels=D.items.filter(i=>done(i.name)).map(i=>({name:i.name,verdicts:S[i.name].verdicts,note:(S[i.name].note||"").trim()}));
+ const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({items_sha256:D.sha256,labels},null,1)],{type:"application/json"}));a.download="riskguard-judge-labels.json";a.click();$("msg").textContent=`Downloaded ${labels.length} of ${D.items.length}.`};
+show();
+</script></body></html>

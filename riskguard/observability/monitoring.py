@@ -23,6 +23,10 @@ TAG = {
 }  # fmt: skip
 # Published agents share this name prefix, so nested steps are never counted as runs.
 AGENTS = {"column": "name", "operator": "starts with", "type": "string", "value": "riskguard-"}
+# Evaluation runs are traced in the `test` environment, so they never move the app's numbers.
+ENVIRONMENT = {
+    "column": "environment", "operator": "=", "type": "string", "value": "development"
+}  # fmt: skip
 CHECKS = (
     "reached_human_review", "output_verified", "no_repair_needed", "tools_ok", "tier_not_lowered",
 )  # fmt: skip
@@ -61,7 +65,7 @@ def _query(client: Any, view: str, dimensions: list[str], metrics: list[tuple[st
         "view": view,
         "dimensions": [{"field": d} for d in dimensions],
         "metrics": [{"measure": m, "aggregation": a} for m, a in metrics],
-        "filters": [TAG, *filters],
+        "filters": [TAG, ENVIRONMENT, *filters],
         "fromTimestamp": (now - timedelta(days=days)).isoformat(),
         "toTimestamp": (now + timedelta(minutes=5)).isoformat(),
     }

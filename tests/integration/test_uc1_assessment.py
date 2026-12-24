@@ -114,6 +114,12 @@ def test_the_agent_cannot_lower_the_tier_or_overrule_the_rules(session_for):
         {"citations": [{"kind": "evidence", "source_id": "made-up", "quote": "x"}]},
         {"citations": []},
         {"evidence_state": "CONFLICTING", "status": "CONTROL_GAP"},
+        {"rationale": " "},  # these two crashed a run in Phase 7
+        {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "evidence_state": "CONFLICTING",
+            "next_action": "ESCALATE_TO_REVIEWER",
+        },
     ],
 )
 def test_a_bad_answer_gets_one_repair_and_then_no_draft(session_for, defect):

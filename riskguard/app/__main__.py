@@ -33,6 +33,7 @@ def main() -> int:
     parser.add_argument("--store", type=Path, default=STORE_PATH)
     parser.add_argument("--api-port", type=int, default=8600)
     parser.add_argument("--ui-port", type=int, default=8601)
+    parser.add_argument("--ui-address", default="127.0.0.1", help="0.0.0.0 only in a container")
     args = parser.parse_args()
 
     options = {}
@@ -66,7 +67,7 @@ def main() -> int:
     print(f"API http://127.0.0.1:{args.api_port}/docs  Dashboard http://127.0.0.1:{args.ui_port}")
     command = [
         sys.executable, "-m", "streamlit", "run", str(REPO_ROOT / "riskguard/app/ui.py"),
-        "--server.port", str(args.ui_port),
+        "--server.port", str(args.ui_port), "--server.address", args.ui_address,
     ]  # fmt: skip
     env = {**os.environ, "RG_API_URL": f"http://127.0.0.1:{args.api_port}"}
     try:

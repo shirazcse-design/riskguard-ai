@@ -1,0 +1,7 @@
+# docker compose up --build, then open http://127.0.0.1:8601
+services:
+  riskguard:
+    build: .
+    ports: ["127.0.0.1:8601:8601"] # this computer only: sign-in is for demos
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

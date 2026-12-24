@@ -14,6 +14,7 @@ Adapted from the author's ComplianceGuard AI repository at commit `63ef757`. No 
 | `rag/corpus.py`, `rag/retrieval.py`, `rag/embeddings.py` | `rag/{corpus,retrievers,grounding,embeddings}.py` | Rewritten for policy documents; same tenant-filter, fusion and hash-cache ideas |
 | `harness/runner.py` | `agents/harness.py` | Same idea of a capped loop; written new for Foundry agents |
 | `mcp/server.py`, `mcp/tools.py` | `mcp/{server,session,tools}.py` | Server structure reused; the eight risk tools and transactional audit are new |
+| `improve/proposals.py`, `evals/{gates,release,judges}.py` | `improve/{proposals,models}.py`, `evals/{gates,release,judges}.py` | Same ideas (human-only decisions, hash-chained log, separate gates, one locked run); written new |
 
 Everything else under `riskguard/` is new.
 

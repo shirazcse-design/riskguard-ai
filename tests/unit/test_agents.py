@@ -7,7 +7,7 @@ import pytest
 
 from riskguard.agents import foundry
 from riskguard.agents.foundry import AgentNotPublished, FoundryAgent, PublishedAgent
-from riskguard.agents.specs import SPECS, UC1_ASSESSOR, definition_hash
+from riskguard.agents.specs import EXPERIMENTS, SPECS, UC1_ASSESSOR, UC1_DESIGNS, definition_hash
 from riskguard.config import Settings
 from riskguard.observability import monitoring
 from riskguard.providers.base import ModelRequest, user_message
@@ -22,14 +22,17 @@ REQUEST = ModelRequest(
 def test_published_versions_match_the_repo():
     """Fails when a prompt, tool or schema changed without publishing a new Foundry version."""
     registry = foundry.load_registry()
-    assert set(registry) == set(SPECS)
-    for name, entry in registry.items():
-        assert entry.definition_sha256 == definition_hash(SPECS[name].definition(entry.model))
-        assert entry.prompt_version == SPECS[name].prompt_version
+    known = {a.name for d in UC1_DESIGNS.values() for a in d.agents}  # earlier designs may stay
+    needed = set(SPECS) | set(EXPERIMENTS)
+    assert needed <= set(registry) <= needed | known
+    for spec in [*SPECS.values(), *EXPERIMENTS.values()]:
+        entry = registry[spec.name]
+        assert entry.definition_sha256 == definition_hash(spec.definition(entry.model))
+        assert entry.prompt_version == spec.prompt_version
 
 
 def test_agents_hold_no_write_or_decision_tools():
-    for spec in SPECS.values():
+    for spec in [*SPECS.values(), *EXPERIMENTS.values()]:
         assert not set(spec.tools) & DRAFT_WRITE_TOOLS
         assert "tenant_id" not in json.dumps(spec.definition("m")["tools"])
 

@@ -31,6 +31,15 @@ class ControlAssessment(StrictModel):
     next_action: NextAction
 
 
+class LeadOutput(StrictModel):
+    """The lead agent's part in the multi-agent experiment. Specialists return the controls."""
+
+    summary: str
+    suggested_tier: RiskTier
+    tier_reason: str
+    unresolved_questions: list[str]
+
+
 class AssessmentOutput(StrictModel):
     summary: str
     controls: list[ControlAssessment]

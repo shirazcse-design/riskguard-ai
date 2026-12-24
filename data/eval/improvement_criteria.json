@@ -1,0 +1,10 @@
+{
+ "version": "uc1-improve-v1",
+ "fixed_on": "2026-12-24",
+ "note": "Written before any sandbox run. Candidates are chosen on development cases only. The calibration check is run once for the chosen candidate. Its earlier Phase 6b results were already known.",
+ "repeats": 3,
+ "min_success_gain": 0.05,
+ "min_cost_per_success_drop": 0.20,
+ "max_p95_seconds": 45,
+ "max_cost_per_run_usd": 0.05
+}

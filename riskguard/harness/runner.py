@@ -30,7 +30,7 @@ from riskguard.schemas.agent_state import BudgetUsage, RunBudget, StopReason
 from riskguard.schemas.common import StrictModel
 
 logger = logging.getLogger(__name__)
-HARNESS_VERSION = "harness-v1"
+HARNESS_VERSION = "harness-v2"  # v2 checks two more ways an answer can be unusable
 
 
 class LoopResult(StrictModel):

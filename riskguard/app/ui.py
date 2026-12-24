@@ -19,6 +19,7 @@ from riskguard.app.ui_common import (
     tier,
     words,
 )
+from riskguard.app.ui_evaluation import evaluation
 from riskguard.app.ui_usecases import (
     agent_governance,
     monitoring,
@@ -388,6 +389,7 @@ pages = [
     st.Page(risk_acceptance, title="Risk acceptance", icon="⏳"),
     st.Page(review, title="Review queue", icon="✅"),
     st.Page(agent_runs, title="Agent runs", icon="🤖"),
+    st.Page(evaluation, title="Evaluation", icon="📏"),
 ]
 if st.session_state["role"] in ("grc_leader", "auditor"):
     pages.append(st.Page(audit, title="Audit trail", icon="📜"))

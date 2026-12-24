@@ -1,0 +1,12 @@
+*
+!pyproject.toml
+!README.md
+!requirements
+!riskguard
+!data
+!docs/reports
+!.streamlit
+data/private
+**/__pycache__
+.streamlit/secrets.toml
+**/.env*
