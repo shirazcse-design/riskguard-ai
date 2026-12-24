@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import argparse
 import re
+import threading
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from riskguard.agents.specs import UC1_ASSESSOR
 from riskguard.config import REPO_ROOT
+from riskguard.harness.recording import RecordingModel
 from riskguard.harness.runner import HARNESS_VERSION, LoopResult, run_agent
 from riskguard.mcp.server import agent_context
 from riskguard.mcp.tools import SERVER_VERSION, RunSession, execute_tool
@@ -26,9 +29,11 @@ from riskguard.rules.policy import default_policy
 from riskguard.rules.scoring import score_vendor
 from riskguard.schemas.agent_state import RunBudget, StopReason
 from riskguard.schemas.common import Identifier, StrictModel
+from riskguard.schemas.review import ReviewState
 from riskguard.schemas.risk import (
     CaseFile,
     Citation,
+    ControlFamily,
     EvidenceState,
     Finding,
     FindingStatus,
@@ -70,14 +75,29 @@ class AssessmentResult(StrictModel):
     cost_usd: float
     seconds: float
     trace_id: str | None = None
+    mode: Literal["live", "replay", "scripted"] = "scripted"
+    requested_by: Identifier | None = None  # the person who started the run
+
+
+class AlreadyInReview(ValueError):
+    """A person must decide the waiting draft before the case is assessed again."""
 
 
 def _normal(text: str) -> str:
     return " ".join(text.split())
 
 
-def verify(output: AssessmentOutput, file: CaseFile, session: RunSession) -> list[str]:
-    """Problems that must be fixed before a person sees this. Facts only, no judgement."""
+def verify(
+    output: AssessmentOutput,
+    file: CaseFile,
+    session: RunSession,
+    decided: frozenset[ControlFamily] = frozenset(),
+) -> list[str]:
+    """Problems that must be fixed before a person sees this. Facts only, no judgement.
+
+    `decided` controls keep the rules' own finding and citations. The agent's version of them is
+    discarded, so it is not checked.
+    """
     problems = []
     wanted = file.case.scope.control_families
     if sorted(c.control for c in output.controls) != sorted(wanted):
@@ -85,6 +105,8 @@ def verify(output: AssessmentOutput, file: CaseFile, session: RunSession) -> lis
     evidence = {e.evidence_id: e for e in file.evidence}
     independent = default_policy().independent_evidence_types
     for item in output.controls:
+        if item.control in decided:
+            continue
         label = item.control.value
         good = []
         for quote in item.citations:
@@ -162,11 +184,16 @@ def assess_vendor(
     *,
     agent_version: str,
     budget: RunBudget | None = None,
+    requested_by: str | None = None,
+    mode: Literal["live", "replay", "scripted"] = "scripted",
 ) -> AssessmentResult:
     context, tracer = session.context, session.tracer
     file = session.store.get_case(context.principal.tenant_id, context.case_id or "")
     if file is None:
         raise LookupError("the case was not found for this tenant")
+    waiting = session.store.list_approvals(file.case.tenant_id, file.case.case_id)
+    if any(a.state is ReviewState.PENDING_REVIEW for a in waiting):
+        raise AlreadyInReview("this case already has a draft waiting for review")
     spec, run_id = UC1_ASSESSOR, f"run-{uuid4().hex[:12]}"
     versions = {
         "use_case": "uc1", "case_id": file.case.case_id, "run_id": run_id,
@@ -189,13 +216,14 @@ def assess_vendor(
         trace_id = tracer.current_trace_id()
         scoring = score_case(file, tracer=tracer)
         open_controls = [o.control_family.value for o in scoring.controls if not o.finding]
+        decided = frozenset(o.control_family for o in scoring.controls if o.finding)
         loop = run_agent(
             TracedModel(model, tracer),
             session,
             f"Assess vendor case {file.case.case_id}. Controls the policy rules could not decide: "
             f"{', '.join(open_controls) or 'none'}.",
             AssessmentOutput,
-            lambda output: verify(output, file, session),
+            lambda output: verify(output, file, session, decided),
             allowed_tools=frozenset(t.value for t in spec.tools),
             budget=budget,
             purpose="uc1.assess",
@@ -219,6 +247,7 @@ def assess_vendor(
         )
         if result.draft_id is None:
             root.update(level="WARNING", status_message=f"no draft: {result.stop_reason.value}")
+    result.mode, result.requested_by = mode, requested_by
     _score(tracer, result, session, loop)
     session.store.save_run(file.case.tenant_id, file.case.case_id, run_id, result.model_dump_json())
     return result
@@ -314,33 +343,57 @@ def live_session(case_id: str, store: Store, tracer: Tracer | None = None) -> Ru
     )
 
 
+class LiveAssessor:
+    """Runs the published Foundry agent, traced in Langfuse. PAID. One run at a time."""
+
+    def __init__(self) -> None:
+        from riskguard.agents.foundry import FoundryAgent
+        from riskguard.config import get_settings
+        from riskguard.observability.tracing import LangfuseTracer
+
+        settings = get_settings()
+        self.tracer = LangfuseTracer.from_settings(settings)
+        self._agent = FoundryAgent.from_settings(settings, UC1_ASSESSOR)
+        self._lock = threading.Lock()
+
+    def __call__(
+        self, case_id: str, store: Store, requested_by: str | None = None, *, record: bool = False
+    ) -> AssessmentResult:
+        with self._lock:
+            session = live_session(case_id, store, self.tracer)
+            model = RecordingModel(self._agent)
+            version = self._agent.entry.version
+            result = assess_vendor(
+                model, session, agent_version=version, requested_by=requested_by, mode="live"
+            )
+            self.tracer.flush()
+        if record:
+            model.save("uc1", case_id, agent=UC1_ASSESSOR.name, version=version)
+        return result
+
+
 def main() -> int:
-    from riskguard.agents.foundry import FoundryAgent
     from riskguard.config import get_settings
-    from riskguard.observability.tracing import LangfuseTracer
     from riskguard.providers.spend import SpendLedger
     from riskguard.store import seed_demo
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", action="append", required=True)
     parser.add_argument("--confirm-paid", action="store_true")
+    parser.add_argument("--record", action="store_true", help="save the run for the free demo mode")
     parser.add_argument("--store", type=Path, default=STORE_PATH)
     args = parser.parse_args()
-    settings = get_settings()
-    remaining = SpendLedger.from_settings(settings).remaining_usd
-    print(f"{len(args.case)} agent run(s), typically a few cents each; ${remaining:.2f} left.")
+    remaining = SpendLedger.from_settings(get_settings()).remaining_usd
+    print(f"{len(args.case)} agent run(s), about $0.01 each; ${remaining:.2f} left.")
     if not args.confirm_paid:
         print("Nothing sent. Add --confirm-paid to run.")
         return 0
-    store, tracer = seed_demo(Store(args.store)), LangfuseTracer.from_settings(settings)
-    agent = FoundryAgent.from_settings(settings, UC1_ASSESSOR)
+    store, assess = seed_demo(Store(args.store)), LiveAssessor()
     for case_id in args.case:
-        session = live_session(case_id, store, tracer)
-        result = assess_vendor(agent, session, agent_version=agent.entry.version)
+        result = assess(case_id, store, record=args.record)
         print(result.model_dump_json(indent=1, exclude={"findings"}))
         for f in result.findings:
             print(f"  {f.control_family.value}: {f.status.value} via {'>'.join(f.decision_path)}")
-    tracer.flush()
     return 0
 
 

@@ -30,6 +30,7 @@ Agentic enterprise risk management MVP for an AI Product Manager portfolio. Sepa
 .venv/bin/bandit -c pyproject.toml -r riskguard -q
 .venv/bin/python -m riskguard.datagen.build --check   # datasets match their generators
 .venv/bin/python -m riskguard.evals.phase2            # offline baselines; --paid shows an estimate
+.venv/bin/python -m riskguard.app            # API + dashboard, recorded runs only; --live allows paid runs
 .venv/bin/python -m riskguard.agents.foundry           # compare agents with Foundry; --publish creates versions
 .venv/bin/python -m riskguard.usecases.assessment.service --case rg-06c   # UC1; --confirm-paid runs it
 .venv/bin/python -m riskguard.observability.monitoring  # Langfuse health check; exits 1 on an alert

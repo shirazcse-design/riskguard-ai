@@ -76,7 +76,8 @@ class EmbeddingCache:
 
 
 def benchmark_texts() -> list[str]:
-    """Chunks under every strategy, the staged NIST text, and all benchmark queries."""
+    """Chunks under every strategy, the staged NIST text, benchmark and recorded-run queries."""
+    from riskguard.harness.recording import recorded_queries
     from riskguard.rag.corpus import build_chunks, chunk_document, load_documents
     from riskguard.rag.queries import load_queries
 
@@ -84,7 +85,15 @@ def benchmark_texts() -> list[str]:
     chunks += [
         c for d in load_documents() if d.entry.doc_id == "nist-ai-rmf" for c in chunk_document(d)
     ]
-    return list(dict.fromkeys([c.indexed_text for c in chunks] + [q.text for q in load_queries()]))
+    return list(
+        dict.fromkeys(
+            [
+                *(c.indexed_text for c in chunks),
+                *(q.text for q in load_queries()),
+                *recorded_queries(),
+            ]
+        )
+    )
 
 
 def main() -> int:

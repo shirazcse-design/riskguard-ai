@@ -2,7 +2,7 @@
 
 An agentic enterprise risk management platform: vendor risk assessment, scoring, monitoring, AI agent governance, remediation planning, security questionnaires and risk acceptance. It is an AI Product Manager portfolio project that uses synthetic data only.
 
-**Status: early build.** Risk scoring (UC2) and the vendor assessment agent (UC1) work from code; there is no user interface yet. The agent is published in Microsoft Foundry and monitored in Langfuse. Baselines on synthetic data are in [docs/reports](docs/reports). See [docs/roadmap.md](docs/roadmap.md).
+**Status: early build.** Risk scoring (UC2) and the vendor assessment agent (UC1) work end to end, with a dashboard, human review and an audit trail. The other use cases are not built yet. The agent is published in Microsoft Foundry and monitored in Langfuse. Baselines on synthetic data are in [docs/reports](docs/reports). See [docs/roadmap.md](docs/roadmap.md).
 
 ## Setup
 ```bash
@@ -11,6 +11,12 @@ python3.12 -m venv .venv
 [ -f .env ] || cp .env.example .env    # then fill in your own values
 .venv/bin/pytest -q -m "not live"
 ```
+
+## Run the demo
+```bash
+.venv/bin/python -m riskguard.app    # then open http://127.0.0.1:8601
+```
+This replays recorded agent runs: no cost and no cloud calls. The tools, checks and approvals run for real. Assess a case as the risk analyst, then switch to the GRC leader to decide it. `--live` also allows paid runs of the Foundry agent; it needs `.env` and `az login`.
 
 ## Design
 - Rules decide first, models assist, and humans make every final decision.

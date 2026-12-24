@@ -129,6 +129,19 @@ def test_a_bad_answer_gets_one_repair_and_then_no_draft(session_for, defect):
     assert fixed.stop_reason is StopReason.AWAITING_HUMAN
 
 
+def test_only_the_rules_version_of_a_decided_control_is_kept(session_for):
+    """A bad quote on a control the rules decided is discarded, so it cannot block the run."""
+    case = bundle()
+    sloppy = answer(case)
+    decided = sloppy["controls"][1]
+    decided["citations"][0]["quote"] = "invented"
+    result = assess_vendor(scripted(sloppy), session_for(case.case.case_id), agent_version="t")
+    assert result.stop_reason is StopReason.AWAITING_HUMAN
+    kept = next(f for f in result.findings if f.control_family.value == decided["control"])
+    assert kept.decision_path == ["rules"]
+    assert "invented" not in result.model_dump_json()
+
+
 def test_an_altered_quote_is_rejected(session_for):
     case = bundle()
     altered = answer(case)

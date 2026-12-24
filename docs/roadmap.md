@@ -5,7 +5,7 @@
 | 1 | Foundation: config, schemas, providers, tracing, guardrails, CI | Done |
 | 2 | Synthetic data, rules, ML, UC2 scoring | Done |
 | 3 | RAG and MCP tools | Built; NIST source awaiting owner confirmation |
-| 4 | UC1 assessment end to end, approval core, app shell | In progress: the UC1 agent runs in Foundry and is monitored in Langfuse; reviewer workflow and app shell to do |
+| 4 | UC1 assessment end to end, approval core, app shell | Built; first human decision on a live run is the owner's |
 | 5 | UC3–UC7 and dashboard pages | Not started |
 | 6 | Trace labeling, judges, experiments, adversarial suite | Not started |
 | 7 | One improvement cycle, locked test, container, demo | Not started |
@@ -41,6 +41,8 @@ UC2 is rules and ML, so it has no agent.
 - Model prices are `UNVERIFIED_FOR_REGION` in `data/policies/model_prices.json`.
 - UC4, UC5 and UC6 acceptance criteria are proposals approved with the plan, not PRD text.
 - Policy documents list more control requirements than `risk_policy.json` scores (two per control). The document now says so; decide whether to score more of them.
+- UC1 agent v2 is overcautious on a clean vendor written as prose: on `rg-01c` it answered `INSUFFICIENT_EVIDENCE` in 2 of 3 repeat runs on 2026-12-23 (expected `CONTROL_EFFECTIVE`). Candidate for the Phase 7 improvement cycle; do not tune it before Phase 6 measures it.
+- Persona sign-in is for local demos: anyone on this computer can pick any role.
 - The injection warning is a pattern match and misses unfamiliar wording. It is a reviewer hint only.
 - 30-day trace retention must be set in the Langfuse project; the code does not enforce it.
 - Pillow CVE-2026-137940 has no fix yet. CI ignores that one ID because RiskGuard never uses the affected `ImageMath` feature; recheck in Phase 7.
