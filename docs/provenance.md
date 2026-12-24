@@ -10,5 +10,6 @@ Adapted from the author's ComplianceGuard AI repository at commit `63ef757`. No 
 | `guardrails/authorization.py` | Same path | Risk roles, actions and tools; argument schema registry |
 | `guardrails/approval.py`, `schemas/review.py` | Same path | Generic subjects and outcomes; input checked before audit |
 | `schemas/agent_state.py` | Same path | RiskGuard workflow phases |
+| `evals/metrics.py` | Same path | Renamed only |
 
 Everything else under `riskguard/` is new.

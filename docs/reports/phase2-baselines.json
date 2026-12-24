@@ -1,0 +1,396 @@
+{
+ "dataset": "synthetic-v1",
+ "policy": "risk-policy-v1",
+ "rules": {
+  "split": "development",
+  "n_controls": 48,
+  "correct": 42,
+  "escalated": 6,
+  "wrong": 0
+ },
+ "tier": {
+  "n_train": 201,
+  "n_eval": 228,
+  "n_eval_vendors": 76,
+  "n_high_risk": 47,
+  "cv_macro_f1": {
+   "logistic(alpha=10)": 0.5732936514764179,
+   "logistic(alpha=1)": 0.6040451401726722,
+   "logistic(alpha=0.1)": 0.6084248736863337,
+   "random_forest(leaf=1)": 0.6040164187267456,
+   "random_forest(leaf=4)": 0.5204248650959177
+  },
+  "arms": {
+   "heuristic": {
+    "macro_f1": 0.799793956043956,
+    "macro_f1_ci95": [
+     0.677,
+     0.843
+    ],
+    "accuracy": 0.7412280701754386,
+    "high_risk_recall": 0.5957446808510638,
+    "high_risk_recall_ci95": [
+     0.45341868236312644,
+     0.7236017103861182
+    ],
+    "high_risk_caught": 28,
+    "too_low": 51,
+    "too_high": 8,
+    "per_class": {
+     "LOW": {
+      "n": 70,
+      "precision": 0.673469387755102,
+      "recall": 0.9428571428571428
+     },
+     "MODERATE": {
+      "n": 111,
+      "precision": 0.7731958762886598,
+      "recall": 0.6756756756756757
+     },
+     "HIGH": {
+      "n": 46,
+      "precision": 0.84375,
+      "recall": 0.5869565217391305
+     },
+     "CRITICAL": {
+      "n": 1,
+      "precision": 1.0,
+      "recall": 1.0
+     }
+    },
+    "confusion": {
+     "LOW": {
+      "LOW": 66,
+      "MODERATE": 3,
+      "HIGH": 1,
+      "CRITICAL": 0
+     },
+     "MODERATE": {
+      "LOW": 32,
+      "MODERATE": 75,
+      "HIGH": 4,
+      "CRITICAL": 0
+     },
+     "HIGH": {
+      "LOW": 0,
+      "MODERATE": 19,
+      "HIGH": 27,
+      "CRITICAL": 0
+     },
+     "CRITICAL": {
+      "LOW": 0,
+      "MODERATE": 0,
+      "HIGH": 0,
+      "CRITICAL": 1
+     }
+    }
+   },
+   "ml (logistic(alpha=0.1))": {
+    "macro_f1": 0.6608144593265429,
+    "macro_f1_ci95": [
+     0.61,
+     0.822
+    ],
+    "accuracy": 0.7807017543859649,
+    "high_risk_recall": 0.8936170212765957,
+    "high_risk_recall_ci95": [
+     0.7740546030798721,
+     0.9536959004448007
+    ],
+    "high_risk_caught": 42,
+    "too_low": 25,
+    "too_high": 25,
+    "per_class": {
+     "LOW": {
+      "n": 70,
+      "precision": 0.7590361445783133,
+      "recall": 0.9
+     },
+     "MODERATE": {
+      "n": 111,
+      "precision": 0.8666666666666667,
+      "recall": 0.7027027027027027
+     },
+     "HIGH": {
+      "n": 46,
+      "precision": 0.7346938775510204,
+      "recall": 0.782608695652174
+     },
+     "CRITICAL": {
+      "n": 1,
+      "precision": 0.16666666666666666,
+      "recall": 1.0
+     }
+    },
+    "confusion": {
+     "LOW": {
+      "LOW": 63,
+      "MODERATE": 7,
+      "HIGH": 0,
+      "CRITICAL": 0
+     },
+     "MODERATE": {
+      "LOW": 20,
+      "MODERATE": 78,
+      "HIGH": 13,
+      "CRITICAL": 0
+     },
+     "HIGH": {
+      "LOW": 0,
+      "MODERATE": 5,
+      "HIGH": 36,
+      "CRITICAL": 5
+     },
+     "CRITICAL": {
+      "LOW": 0,
+      "MODERATE": 0,
+      "HIGH": 0,
+      "CRITICAL": 1
+     }
+    }
+   },
+   "combined (higher of the two)": {
+    "macro_f1": 0.6732400555073434,
+    "macro_f1_ci95": [
+     0.627,
+     0.837
+    ],
+    "accuracy": 0.8026315789473685,
+    "high_risk_recall": 0.8936170212765957,
+    "high_risk_recall_ci95": [
+     0.7740546030798721,
+     0.9536959004448007
+    ],
+    "high_risk_caught": 42,
+    "too_low": 16,
+    "too_high": 29,
+    "per_class": {
+     "LOW": {
+      "n": 70,
+      "precision": 0.8472222222222222,
+      "recall": 0.8714285714285714
+     },
+     "MODERATE": {
+      "n": 111,
+      "precision": 0.8673469387755102,
+      "recall": 0.7657657657657657
+     },
+     "HIGH": {
+      "n": 46,
+      "precision": 0.6923076923076923,
+      "recall": 0.782608695652174
+     },
+     "CRITICAL": {
+      "n": 1,
+      "precision": 0.16666666666666666,
+      "recall": 1.0
+     }
+    },
+    "confusion": {
+     "LOW": {
+      "LOW": 61,
+      "MODERATE": 8,
+      "HIGH": 1,
+      "CRITICAL": 0
+     },
+     "MODERATE": {
+      "LOW": 11,
+      "MODERATE": 85,
+      "HIGH": 15,
+      "CRITICAL": 0
+     },
+     "HIGH": {
+      "LOW": 0,
+      "MODERATE": 5,
+      "HIGH": 36,
+      "CRITICAL": 5
+     },
+     "CRITICAL": {
+      "LOW": 0,
+      "MODERATE": 0,
+      "HIGH": 0,
+      "CRITICAL": 1
+     }
+    }
+   }
+  }
+ },
+ "regression": {
+  "n_train": 184,
+  "n_eval": 120,
+  "n_eval_vendors": 30,
+  "cv_mae": {
+   "median": 16.172777777777778,
+   "linear": 7.753936272232195,
+   "random_forest": 8.140930661606484
+  },
+  "arms": {
+   "median": {
+    "mae": 17.258333333333333,
+    "mae_ci95": [
+     15.062,
+     19.964
+    ],
+    "mse": 529.5416666666666,
+    "rmse": 23.01177234953159,
+    "r2": -0.04565379828044569
+   },
+   "linear": {
+    "mae": 8.103157507074902,
+    "mae_ci95": [
+     6.588,
+     9.797
+    ],
+    "mse": 127.97985478317084,
+    "rmse": 11.312818162737825,
+    "r2": 0.7472859461658936
+   },
+   "random_forest": {
+    "mae": 8.544398914835915,
+    "mae_ci95": [
+     7.145,
+     10.367
+    ],
+    "mse": 137.5279395804049,
+    "rmse": 11.727230686756567,
+    "r2": 0.7284319224638904
+   }
+  }
+ },
+ "text": {
+  "n_train": 45,
+  "n_eval": 45,
+  "arms": {
+   "keyword rules": {
+    "macro_f1": 0.690665419978183,
+    "correct": 31,
+    "accuracy": 0.6888888888888889,
+    "accuracy_ci95": [
+     0.5433492001245104,
+     0.8047147453645809
+    ],
+    "recall": {
+     "CONTROL_EFFECTIVE": 0.5333333333333333,
+     "CONTROL_GAP": 0.7333333333333333,
+     "INSUFFICIENT_EVIDENCE": 0.8
+    },
+    "gaps_called_effective": 0,
+    "errors": [
+     "access_control.CONTROL_EFFECTIVE.7",
+     "access_control.CONTROL_GAP.0",
+     "access_control.INSUFFICIENT_EVIDENCE.2",
+     "encryption.CONTROL_EFFECTIVE.1",
+     "encryption.CONTROL_EFFECTIVE.4",
+     "encryption.INSUFFICIENT_EVIDENCE.5",
+     "incident_response.CONTROL_EFFECTIVE.1",
+     "incident_response.CONTROL_GAP.7",
+     "incident_response.INSUFFICIENT_EVIDENCE.0",
+     "business_continuity.CONTROL_EFFECTIVE.4",
+     "business_continuity.CONTROL_EFFECTIVE.5",
+     "subprocessor_management.CONTROL_EFFECTIVE.7",
+     "subprocessor_management.CONTROL_GAP.1",
+     "subprocessor_management.CONTROL_GAP.6"
+    ]
+   },
+   "TF-IDF + logistic regression": {
+    "macro_f1": 0.42184343434343435,
+    "correct": 19,
+    "accuracy": 0.4222222222222222,
+    "accuracy_ci95": [
+     0.2896848798168781,
+     0.566994672040555
+    ],
+    "recall": {
+     "CONTROL_EFFECTIVE": 0.6,
+     "CONTROL_GAP": 0.3333333333333333,
+     "INSUFFICIENT_EVIDENCE": 0.3333333333333333
+    },
+    "gaps_called_effective": 6,
+    "errors": [
+     "access_control.CONTROL_EFFECTIVE.4",
+     "access_control.CONTROL_EFFECTIVE.7",
+     "access_control.CONTROL_GAP.0",
+     "access_control.CONTROL_GAP.5",
+     "access_control.INSUFFICIENT_EVIDENCE.0",
+     "access_control.INSUFFICIENT_EVIDENCE.6",
+     "encryption.CONTROL_GAP.2",
+     "encryption.CONTROL_GAP.3",
+     "encryption.INSUFFICIENT_EVIDENCE.3",
+     "encryption.INSUFFICIENT_EVIDENCE.5",
+     "incident_response.CONTROL_GAP.3",
+     "incident_response.CONTROL_GAP.7",
+     "incident_response.INSUFFICIENT_EVIDENCE.0",
+     "incident_response.INSUFFICIENT_EVIDENCE.6",
+     "business_continuity.CONTROL_EFFECTIVE.4",
+     "business_continuity.CONTROL_EFFECTIVE.5",
+     "business_continuity.CONTROL_GAP.0",
+     "business_continuity.CONTROL_GAP.7",
+     "business_continuity.INSUFFICIENT_EVIDENCE.1",
+     "business_continuity.INSUFFICIENT_EVIDENCE.4",
+     "subprocessor_management.CONTROL_EFFECTIVE.2",
+     "subprocessor_management.CONTROL_EFFECTIVE.7",
+     "subprocessor_management.CONTROL_GAP.1",
+     "subprocessor_management.CONTROL_GAP.5",
+     "subprocessor_management.INSUFFICIENT_EVIDENCE.4",
+     "subprocessor_management.INSUFFICIENT_EVIDENCE.6"
+    ]
+   },
+   "embeddings + logistic regression": {
+    "macro_f1": 0.7081093189964157,
+    "correct": 32,
+    "accuracy": 0.7111111111111111,
+    "accuracy_ci95": [
+     0.5663118252773978,
+     0.8227008196809984
+    ],
+    "recall": {
+     "CONTROL_EFFECTIVE": 0.6666666666666666,
+     "CONTROL_GAP": 0.6,
+     "INSUFFICIENT_EVIDENCE": 0.8666666666666667
+    },
+    "gaps_called_effective": 5,
+    "errors": [
+     "access_control.CONTROL_EFFECTIVE.7",
+     "access_control.CONTROL_GAP.0",
+     "access_control.CONTROL_GAP.5",
+     "access_control.INSUFFICIENT_EVIDENCE.6",
+     "encryption.CONTROL_GAP.6",
+     "incident_response.CONTROL_EFFECTIVE.1",
+     "incident_response.CONTROL_GAP.3",
+     "incident_response.CONTROL_GAP.5",
+     "business_continuity.CONTROL_EFFECTIVE.5",
+     "business_continuity.CONTROL_GAP.0",
+     "business_continuity.INSUFFICIENT_EVIDENCE.4",
+     "subprocessor_management.CONTROL_EFFECTIVE.0",
+     "subprocessor_management.CONTROL_EFFECTIVE.7"
+    ]
+   },
+   "small LLM": {
+    "macro_f1": 0.9777530589543938,
+    "correct": 44,
+    "accuracy": 0.9777777777777777,
+    "accuracy_ci95": [
+     0.8843305361128119,
+     0.9960665024772425
+    ],
+    "recall": {
+     "CONTROL_EFFECTIVE": 1.0,
+     "CONTROL_GAP": 1.0,
+     "INSUFFICIENT_EVIDENCE": 0.9333333333333333
+    },
+    "gaps_called_effective": 0,
+    "errors": [
+     "subprocessor_management.INSUFFICIENT_EVIDENCE.5"
+    ]
+   }
+  },
+  "operations": {
+   "llm_model": "gpt-5.4-mini",
+   "llm_errors": 0,
+   "llm_cost_usd": 0.018112875,
+   "llm_tokens": 11290,
+   "llm_p50_ms": 1361.164916990674,
+   "llm_p95_ms": 1936.2466081976886
+  }
+ }
+}

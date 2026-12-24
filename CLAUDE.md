@@ -27,5 +27,7 @@ Agentic enterprise risk management MVP for an AI Product Manager portfolio. Sepa
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/pytest -q -m "not live"
 .venv/bin/bandit -c pyproject.toml -r riskguard -q
+.venv/bin/python -m riskguard.datagen.build --check   # datasets match their generators
+.venv/bin/python -m riskguard.evals.phase2            # offline baselines; --paid shows an estimate
 .venv/bin/python -m riskguard.providers.smoke   # estimate only; --confirm-paid makes one call
 ```

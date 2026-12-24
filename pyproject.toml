@@ -40,6 +40,9 @@ select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+# Long lines are data (sentences and tables), not logic.
+"riskguard/datagen/cases.py" = ["E501"]
+"riskguard/datagen/finding_texts.py" = ["E501"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "scripts"]

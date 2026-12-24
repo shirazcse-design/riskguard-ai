@@ -2,7 +2,7 @@
 
 An agentic enterprise risk management platform: vendor risk assessment, scoring, monitoring, AI agent governance, remediation planning, security questionnaires and risk acceptance. It is an AI Product Manager portfolio project that uses synthetic data only.
 
-**Status: foundation only.** No use case is implemented yet, and no quality metric has been measured. See [docs/roadmap.md](docs/roadmap.md).
+**Status: early build.** Risk scoring (UC2) works from code; there is no user interface or agent yet. Baselines on synthetic data are in [docs/reports/phase2-baselines.md](docs/reports/phase2-baselines.md). See [docs/roadmap.md](docs/roadmap.md).
 
 ## Setup
 ```bash

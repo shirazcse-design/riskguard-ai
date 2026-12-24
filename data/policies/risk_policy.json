@@ -1,0 +1,42 @@
+{
+  "version": "risk-policy-v1",
+  "effective_date": "2026-12-01",
+  "status": "PROPOSED_AWAITING_OWNER_REVIEW",
+  "inherent_weights": { "data_sensitivity": 0.4, "access_level": 0.25, "criticality": 0.35 },
+  "levels": {
+    "data_sensitivity": { "public": 0.0, "internal": 0.35, "confidential": 0.75, "restricted": 1.0 },
+    "access_level": { "none": 0.0, "read": 0.35, "write": 0.7, "admin": 1.0 },
+    "criticality": { "low": 0.1, "moderate": 0.4, "high": 0.75, "mission_critical": 1.0 }
+  },
+  "control_credit": { "CONTROL_EFFECTIVE": 1.0, "INSUFFICIENT_EVIDENCE": 0.25, "CONTROL_GAP": 0.0 },
+  "max_control_reduction": 0.6,
+  "tier_thresholds": { "MODERATE": 25, "HIGH": 45, "CRITICAL": 65 },
+  "floors": [
+    { "id": "restricted-data-encryption-gap", "tier": "HIGH", "data_sensitivity": ["restricted"], "control_family": "encryption", "status": ["CONTROL_GAP"] },
+    { "id": "admin-access-control-gap", "tier": "HIGH", "access_level": ["admin"], "control_family": "access_control", "status": ["CONTROL_GAP"] },
+    { "id": "sensitive-data-unresolved-evidence", "tier": "MODERATE", "data_sensitivity": ["confidential", "restricted"], "control_family": null, "status": ["INSUFFICIENT_EVIDENCE"] }
+  ],
+  "requirements": {
+    "access_control": [
+      { "fact": "mfa_enforced", "op": "is_true", "text": "Multi-factor authentication is enforced for all privileged accounts." },
+      { "fact": "privileged_review_days", "op": "max", "value": 90, "text": "Privileged access is reviewed at least every 90 days." }
+    ],
+    "encryption": [
+      { "fact": "encrypted_at_rest", "op": "is_true", "text": "Customer data is encrypted at rest." },
+      { "fact": "tls_min_version", "op": "min", "value": 1.2, "text": "Data in transit uses TLS 1.2 or later." }
+    ],
+    "incident_response": [
+      { "fact": "notification_hours", "op": "max", "value": 72, "text": "Customers are notified of security incidents within 72 hours." },
+      { "fact": "months_since_ir_test", "op": "max", "value": 12, "text": "The incident response plan is tested at least every 12 months." }
+    ],
+    "business_continuity": [
+      { "fact": "rto_hours", "op": "max", "value": 24, "text": "The recovery time objective is 24 hours or less." },
+      { "fact": "months_since_dr_test", "op": "max", "value": 12, "text": "Disaster recovery is tested at least every 12 months." }
+    ],
+    "subprocessor_management": [
+      { "fact": "register_current", "op": "is_true", "text": "A current register of subprocessors is maintained." },
+      { "fact": "change_notice_days", "op": "min", "value": 30, "text": "Customers get at least 30 days' notice of new subprocessors." }
+    ]
+  },
+  "independent_evidence_types": ["AUDIT_REPORT", "CERTIFICATE"]
+}

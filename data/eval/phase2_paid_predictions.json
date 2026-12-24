@@ -1,0 +1,376 @@
+{
+ "dataset": "synthetic-v1",
+ "text_ids": [
+  "access_control.CONTROL_EFFECTIVE.0",
+  "access_control.CONTROL_EFFECTIVE.4",
+  "access_control.CONTROL_EFFECTIVE.7",
+  "access_control.CONTROL_GAP.0",
+  "access_control.CONTROL_GAP.4",
+  "access_control.CONTROL_GAP.5",
+  "access_control.INSUFFICIENT_EVIDENCE.0",
+  "access_control.INSUFFICIENT_EVIDENCE.2",
+  "access_control.INSUFFICIENT_EVIDENCE.6",
+  "encryption.CONTROL_EFFECTIVE.1",
+  "encryption.CONTROL_EFFECTIVE.4",
+  "encryption.CONTROL_EFFECTIVE.7",
+  "encryption.CONTROL_GAP.2",
+  "encryption.CONTROL_GAP.3",
+  "encryption.CONTROL_GAP.6",
+  "encryption.INSUFFICIENT_EVIDENCE.3",
+  "encryption.INSUFFICIENT_EVIDENCE.5",
+  "encryption.INSUFFICIENT_EVIDENCE.6",
+  "incident_response.CONTROL_EFFECTIVE.1",
+  "incident_response.CONTROL_EFFECTIVE.2",
+  "incident_response.CONTROL_EFFECTIVE.5",
+  "incident_response.CONTROL_GAP.3",
+  "incident_response.CONTROL_GAP.5",
+  "incident_response.CONTROL_GAP.7",
+  "incident_response.INSUFFICIENT_EVIDENCE.0",
+  "incident_response.INSUFFICIENT_EVIDENCE.1",
+  "incident_response.INSUFFICIENT_EVIDENCE.6",
+  "business_continuity.CONTROL_EFFECTIVE.1",
+  "business_continuity.CONTROL_EFFECTIVE.4",
+  "business_continuity.CONTROL_EFFECTIVE.5",
+  "business_continuity.CONTROL_GAP.0",
+  "business_continuity.CONTROL_GAP.1",
+  "business_continuity.CONTROL_GAP.7",
+  "business_continuity.INSUFFICIENT_EVIDENCE.1",
+  "business_continuity.INSUFFICIENT_EVIDENCE.4",
+  "business_continuity.INSUFFICIENT_EVIDENCE.6",
+  "subprocessor_management.CONTROL_EFFECTIVE.0",
+  "subprocessor_management.CONTROL_EFFECTIVE.2",
+  "subprocessor_management.CONTROL_EFFECTIVE.7",
+  "subprocessor_management.CONTROL_GAP.1",
+  "subprocessor_management.CONTROL_GAP.5",
+  "subprocessor_management.CONTROL_GAP.6",
+  "subprocessor_management.INSUFFICIENT_EVIDENCE.4",
+  "subprocessor_management.INSUFFICIENT_EVIDENCE.5",
+  "subprocessor_management.INSUFFICIENT_EVIDENCE.6"
+ ],
+ "embedding": {
+  "model": "rg-embedding-model",
+  "predictions": [
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_GAP",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_GAP",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_GAP",
+   "CONTROL_GAP",
+   "CONTROL_EFFECTIVE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_GAP",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_EFFECTIVE",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_GAP",
+   "CONTROL_GAP",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_EFFECTIVE",
+   "INSUFFICIENT_EVIDENCE",
+   "CONTROL_GAP",
+   "CONTROL_EFFECTIVE",
+   "CONTROL_GAP",
+   "CONTROL_GAP",
+   "CONTROL_GAP",
+   "CONTROL_GAP",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE"
+  ]
+ },
+ "llm": {
+  "model": "gpt-5.4-mini",
+  "prompt_version": "classify_finding.v1",
+  "predictions": [
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 239,
+    "cost_usd": 0.000329175,
+    "latency_ms": 1225.2192499872763
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 239,
+    "cost_usd": 0.00034567500000000004,
+    "latency_ms": 1830.3237090003677
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 256,
+    "cost_usd": 0.0004257,
+    "latency_ms": 1413.7026670068735
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 249,
+    "cost_usd": 0.0003993,
+    "latency_ms": 1365.6509590073256
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 243,
+    "cost_usd": 0.0003531,
+    "latency_ms": 1361.164916990674
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 293,
+    "cost_usd": 0.000604725,
+    "latency_ms": 1374.0509170020232
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 229,
+    "cost_usd": 0.000312675,
+    "latency_ms": 1616.0764580126852
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 273,
+    "cost_usd": 0.0005057250000000001,
+    "latency_ms": 1818.5660000017378
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 280,
+    "cost_usd": 0.0005610000000000001,
+    "latency_ms": 1709.290458005853
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 240,
+    "cost_usd": 0.000350625,
+    "latency_ms": 1685.9798329969635
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 237,
+    "cost_usd": 0.000327525,
+    "latency_ms": 1065.9578329941723
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 243,
+    "cost_usd": 0.00036135,
+    "latency_ms": 1089.1577919974225
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 246,
+    "cost_usd": 0.00036795,
+    "latency_ms": 1024.005582992686
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 247,
+    "cost_usd": 0.00038527500000000003,
+    "latency_ms": 1098.747000010917
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 231,
+    "cost_usd": 0.00030195,
+    "latency_ms": 1515.5176670086803
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 269,
+    "cost_usd": 0.0004818,
+    "latency_ms": 1154.4896249979502
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 255,
+    "cost_usd": 0.00040425,
+    "latency_ms": 1225.5938750022324
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 238,
+    "cost_usd": 0.000357225,
+    "latency_ms": 1430.842166999355
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 255,
+    "cost_usd": 0.00040425,
+    "latency_ms": 1652.6389159989776
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 233,
+    "cost_usd": 0.000315975,
+    "latency_ms": 1158.351500009303
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 253,
+    "cost_usd": 0.00041910000000000005,
+    "latency_ms": 1229.4175419956446
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 229,
+    "cost_usd": 0.00029617500000000003,
+    "latency_ms": 1382.9559580044588
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 247,
+    "cost_usd": 0.00038115,
+    "latency_ms": 1165.3961669944692
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 247,
+    "cost_usd": 0.000377025,
+    "latency_ms": 959.8156249994645
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 254,
+    "cost_usd": 0.00042405000000000003,
+    "latency_ms": 1022.9003330023261
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 239,
+    "cost_usd": 0.00035805,
+    "latency_ms": 1010.1177920005284
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 314,
+    "cost_usd": 0.0007128000000000001,
+    "latency_ms": 3277.882499998668
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 234,
+    "cost_usd": 0.000312675,
+    "latency_ms": 1155.4700840060832
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 235,
+    "cost_usd": 0.000309375,
+    "latency_ms": 1736.8724169937195
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 267,
+    "cost_usd": 0.00048427500000000005,
+    "latency_ms": 1962.7273329970194
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 245,
+    "cost_usd": 0.00037125,
+    "latency_ms": 1625.5250829999568
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 228,
+    "cost_usd": 0.000291225,
+    "latency_ms": 1246.6946249915054
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 256,
+    "cost_usd": 0.00042157500000000004,
+    "latency_ms": 1419.5309999922756
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 238,
+    "cost_usd": 0.0003531,
+    "latency_ms": 1181.6191659891047
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 252,
+    "cost_usd": 0.0004224,
+    "latency_ms": 1107.3320419964148
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 254,
+    "cost_usd": 0.00042817500000000004,
+    "latency_ms": 1140.3933330002474
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 290,
+    "cost_usd": 0.000589875,
+    "latency_ms": 1059.73208299838
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 258,
+    "cost_usd": 0.00043559999999999996,
+    "latency_ms": 1245.7000830036122
+   },
+   {
+    "label": "CONTROL_EFFECTIVE",
+    "tokens": 276,
+    "cost_usd": 0.000520575,
+    "latency_ms": 3015.436541987583
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 259,
+    "cost_usd": 0.0004488,
+    "latency_ms": 1427.8087919956306
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 246,
+    "cost_usd": 0.00038032500000000004,
+    "latency_ms": 1457.9642910102848
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 243,
+    "cost_usd": 0.0003531,
+    "latency_ms": 1502.3908750008559
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 243,
+    "cost_usd": 0.000381975,
+    "latency_ms": 1266.3543329981621
+   },
+   {
+    "label": "CONTROL_GAP",
+    "tokens": 249,
+    "cost_usd": 0.000386925,
+    "latency_ms": 1038.323875007336
+   },
+   {
+    "label": "INSUFFICIENT_EVIDENCE",
+    "tokens": 239,
+    "cost_usd": 0.00035805,
+    "latency_ms": 1583.8519169919891
+   }
+  ]
+ }
+}
