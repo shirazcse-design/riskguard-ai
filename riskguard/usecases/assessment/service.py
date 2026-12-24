@@ -288,10 +288,13 @@ def _finish(
     )
     # Rule findings may cite documents the agent did not open; the service vouches for those.
     session.sources.update({e.evidence_id: e.content for e in file.evidence})
+    # With no evidence at all, the finding rests on the policy that asks for it.
+    policy = default_policy()
+    session.sources.setdefault(policy.version, "Risk scoring policy")
     session.proposed_tier = result.proposed_tier.value
     draft = execute_tool(
         session, "create_risk_draft",
-        {"summary": output.summary, "cited_source_ids": cited or ["none"],
+        {"summary": output.summary, "cited_source_ids": cited or [policy.version],
          "idempotency_key": f"{run_id}-draft"},
     )  # fmt: skip
     if draft.status is ToolStatus.OK:

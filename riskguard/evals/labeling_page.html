@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RiskGuard: label agent runs</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1b2330;--soft:#5b6677;--line:#dde2ea;--blue:#1f5fbf;--warn:#fff6e0;--mark:#eaf1fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 auto 0 0}button,select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1500px;margin:0 auto;padding:16px 20px 230px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 4px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.soft{color:var(--soft);font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0;background:var(--bg);padding:8px;border-radius:6px}
+blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--blue);background:var(--mark)}.warn{background:var(--warn);padding:8px 10px;border-radius:6px;margin-bottom:8px}
+summary{cursor:pointer}ul{margin:4px 0;padding-left:20px}p{margin:6px 0}
+#panel{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px #0001;padding:10px 20px}
+#panel .in{max-width:1460px;margin:0 auto}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.pick[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}textarea{width:100%;height:58px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+</style></head><body>
+<header><h1>Label agent runs</h1><span id="count" class="soft"></span><select id="jump" aria-label="Go to run"></select>
+<button id="prev">Back</button><button id="next">Next</button><button id="save" class="main">Download notes</button></header>
+<main><div id="left"></div><div id="right"></div></main>
+<div id="panel"><div class="in"><div class="row"><b>Your verdict</b>
+<button class="pick" data-v="ok">No problem</button><button class="pick" data-v="problem">Problem</button><button class="pick" data-v="unsure">Not sure</button>
+<span id="sev" hidden>How bad? <button class="pick" data-s="minor">Minor</button> <button class="pick" data-s="serious">Serious</button></span>
+<span id="msg" class="soft" role="status"></span></div>
+<textarea id="note" aria-label="Your note" placeholder="What went wrong first? One or two plain sentences, for example: it says evidence is missing, but the audit report covers it."></textarea></div></div>
+<script>
+const D=__DATA__,SLOT="rg-open-codes-"+D.sha256.slice(0,12);
+let S={};try{S=JSON.parse(localStorage.getItem(SLOT)||"{}")}catch(e){}
+let at=Math.max(0,D.runs.findIndex(r=>!(S[r.name]||{}).verdict));
+const $=i=>document.getElementById(i),TITLE={uc1:"Vendor assessment",uc5:"Remediation plan",uc6:"Customer questionnaire"};
+const LOOK={uc1:"Does each finding match the documents? Is anything important missed? Is the summary true and useful to a busy risk owner?",
+uc5:"Does the plan fix the gap in the evidence? Are the owner and steps sensible, and would the closing evidence prove the fix?",
+uc6:"Is each answer true to its quote, with nothing extra promised? Were questions left open only when the overview does not answer them?"};
+const words=s=>{if(s==="saas")return "SaaS";s=String(s??"").replace(/_/g," ").toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+// Everything is added as text, never as HTML: documents and model output are untrusted.
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function add(p,...k){k.forEach(x=>x&&p.append(x));return p}
+function card(title,...k){return add(el("section",null,"card"),el("h2",title),...k)}
+function fold(title,open,...k){const d=el("details");d.open=open;return add(d,el("summary",title),...k)}
+function list(items){return add(el("ul"),...items.map(i=>el("li",i)))}
+function quotes(cs){return (cs||[]).flatMap(c=>[el("blockquote",c.quote),el("div",c.source_id,"soft")])}
+function given(r){const out=[];
+ const intro=card(TITLE[r.use_case]+": "+(r.vendor?r.vendor.name:r.scope),el("p","Check: "+LOOK[r.use_case]));
+ if(r.vendor)add(intro,el("p",`${words(r.vendor.category)}, ${r.vendor.data_sensitivity} data, ${r.vendor.access_level} access, ${words(r.vendor.criticality).toLowerCase()} criticality. Reviewed as of ${r.as_of}.`,"soft"));
+ if(r.tool_failure.length)add(intro,el("div","Test condition: this tool was made to fail: "+r.tool_failure.join(", "),"warn"));out.push(intro);
+ if(r.documents.length)out.push(card("Evidence documents",...r.documents.flatMap(d=>[el("h3",`${words(d.type)}${d.expired?" (expired)":""}`),el("div",`${d.source_id}, observed ${d.observed}`,"soft"),el("pre",d.content)])));
+ const fams=[...new Set((r.result.findings||(r.result.draft&&r.result.draft.items)||[]).map(f=>f.control_family||f.control))];
+ if(fams.length)out.push(card("What the policy requires",...fams.flatMap(f=>[el("h3",words(f)),list(D.rules[f]||[])]),el("p","Proof must be current and independent. A vendor's own questionnaire is only a claim.","soft")));
+ const seen={};r.steps.forEach(s=>s.passages.forEach(p=>seen[p.source_id]=p.text));
+ out.push(card("What the agent did",...r.steps.map(s=>{const a=s.arguments&&s.arguments!=="{}"?" "+s.arguments:"";const t=`${words(s.tool)}: ${s.status}${a}`;
+  return Object.keys(s.result).length?fold(t,false,el("pre",JSON.stringify(s.result,null,1))):el("p",t)})));
+ if(Object.keys(seen).length)out.push(card("Policy text it found",...Object.entries(seen).map(([k,v])=>fold(k,r.use_case==="uc6",el("pre",v)))));
+ return out}
+function answer(r){const x=r.result,out=[];
+ if(!x.draft_id){out.push(card("The run stopped without a draft",el("p","Reason: "+words(x.stop_reason)),list(x.problems||[]),r.raw_answer?fold("Last answer, which was blocked",true,el("pre",pretty(r.raw_answer))):null));if(r.use_case!=="uc1")return out}
+ if(r.use_case==="uc1"){
+  out.push(card("Recommendation",x.summary?el("p",x.summary):null,el("p",`Policy tier (minimum): ${words(x.policy_tier)}. Proposed tier: ${words(x.proposed_tier)}.`,"soft")));
+  out.push(card("Findings",...x.findings.flatMap(f=>[el("h3",`${words(f.control_family)}: ${words(f.status)}`),el("div",(f.decision_path.length===1?"Decided by policy rules":"Decided by the agent")+`. Uncertainty: ${words(f.uncertainty).toLowerCase()}. Next: ${words(f.next_action).toLowerCase()}.`,"soft"),el("p",f.rationale),...quotes(f.citations)])));
+  if((x.unresolved_questions||[]).length)out.push(card("Open questions",list(x.unresolved_questions)))}
+ if(r.use_case==="uc5"){const p=x.draft;out.push(card("Plan",el("p",p.summary),el("p",`${words(p.tier)} risk. Deadline ${p.deadline}.`,"soft")));
+  p.items.forEach(i=>out.push(card(`${words(i.control)}: ${words(i.treatment)}`,el("p",i.action),el("p",`Owner: ${i.owner_title}. Estimated work: ${i.estimated_days} days.`,"soft"),list(i.milestones.map(m=>`${m.due}: ${m.title} (${m.kind})`)),i.interim_control?el("p","Until then: "+i.interim_control):null,el("p","Evidence needed to close: "+i.closure_evidence),...quotes(i.citations))));
+  if(p.unresolved_questions.length)out.push(card("Open questions",list(p.unresolved_questions)))}
+ if(r.use_case==="uc6"){const p=x.draft,q=Object.fromEntries(p.questionnaire.questions.map(q=>[q.question_id,q.text]));
+  p.answers.forEach(a=>out.push(card(q[a.question_id],a.status==="ANSWERED"?el("p","Draft answer: "+a.answer):el("p","Left open. Follow-up: "+a.follow_up_question),...quotes(a.citations))))}
+ return out}
+function pretty(t){try{return JSON.stringify(JSON.parse(t),null,1)}catch(e){return t}}
+function done(c){return c&&c.verdict&&(c.verdict!=="problem"||(c.severity&&(c.note||"").trim()))}
+function cur(){const n=D.runs[at].name;return S[n]=S[n]||{}}
+function store(){try{localStorage.setItem(SLOT,JSON.stringify(S))}catch(e){$("msg").textContent="This browser cannot save progress. Download your notes before closing."}status()}
+function status(){const c=cur(),n=D.runs.filter(r=>done(S[r.name])).length;$("count").textContent=`${n} of ${D.runs.length} done`;
+ document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===c.verdict));document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===c.severity));
+ $("sev").hidden=c.verdict!=="problem";$("msg").textContent=c.verdict==="problem"&&!done(c)?"Add a short note and how bad it is.":"";
+ [...$("jump").options].forEach((o,i)=>o.textContent=`${done(S[D.runs[i].name])?"✓ ":""}${i+1}. ${D.runs[i].name}`)}
+function show(){const r=D.runs[at];$("left").replaceChildren(...given(r));$("right").replaceChildren(...answer(r));$("note").value=cur().note||"";$("jump").value=at;$("prev").disabled=!at;$("next").disabled=at===D.runs.length-1;status();scrollTo(0,0)}
+D.runs.forEach((r,i)=>{const o=el("option",r.name);o.value=i;$("jump").append(o)});
+$("jump").onchange=e=>{at=+e.target.value;show()};$("prev").onclick=()=>{at--;show()};$("next").onclick=()=>{at++;show()};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const c=cur();c.verdict=b.dataset.v;if(c.verdict!=="problem")delete c.severity;store()});
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{cur().severity=b.dataset.s;store()});$("note").oninput=e=>{cur().note=e.target.value;store()};
+$("save").onclick=()=>{const bad=D.runs.filter(r=>(S[r.name]||{}).verdict&&!done(S[r.name]));if(bad.length){$("msg").textContent="Finish the note or severity for: "+bad.map(r=>r.name).join(", ");return}
+ const codes=D.runs.filter(r=>done(S[r.name])).map(r=>({name:r.name,verdict:S[r.name].verdict,severity:S[r.name].severity||null,note:(S[r.name].note||"").trim()}));
+ const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({runs_sha256:D.sha256,codes},null,1)],{type:"application/json"}));a.download="riskguard-open-codes.json";a.click();$("msg").textContent=`Downloaded ${codes.length} of ${D.runs.length}.`};
+show();
+</script></body></html>

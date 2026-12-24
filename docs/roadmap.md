@@ -7,7 +7,8 @@
 | 3 | RAG and MCP tools | Built; NIST source awaiting owner confirmation |
 | 4 | UC1 assessment end to end, approval core, app shell | Built; first human decision on a live run is the owner's |
 | 5 | UC3–UC7 and dashboard pages | Built; UC4 shows NIST text once the owner confirms the source |
-| 6 | Trace labeling, judges, experiments, adversarial suite | Not started |
+| 6a | Analyze: live runs and open-coding by a person | Runs and labeling page ready; notes are the owner's |
+| 6b | Measure: judges, experiments, adversarial suite | Not started |
 | 7 | One improvement cycle, locked test, container, demo | Not started |
 
 UC1 and UC2 get full evaluation depth. UC3–UC7 each get one working workflow with code checks and a small scenario set.
@@ -47,6 +48,7 @@ The others have no agent on purpose. UC2 is rules and ML. UC3 uses rules for tri
 - UC4 rates RiskGuard's own agents High, because held-out evaluation and Langfuse retention are not evidenced yet. Phases 6 and 7 should close both.
 - UC3 runs on demand or from a scheduler with `python -m riskguard.usecases.monitoring.service`; no schedule is set up. Closure evidence in the app is synthetic samples.
 - UC5 and UC6 were first tested on two development scenarios each. That is a smoke test, not a quality measure.
+- Phase 6a found that a vendor with no documents at all could not be sent for review (`rg-11a`), because the draft had nothing to cite. Fixed in code on 2026-12-24; the failed run stays in the sample.
 - Persona sign-in is for local demos: anyone on this computer can pick any role.
 - The injection warning is a pattern match and misses unfamiliar wording. It is a reviewer hint only.
 - 30-day trace retention must be set in the Langfuse project; the code does not enforce it.

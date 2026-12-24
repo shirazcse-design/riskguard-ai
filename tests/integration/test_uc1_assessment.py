@@ -142,6 +142,31 @@ def test_only_the_rules_version_of_a_decided_control_is_kept(session_for):
     assert "invented" not in result.model_dump_json()
 
 
+def test_a_vendor_with_no_documents_still_reaches_a_reviewer(session_for):
+    """Found in Phase 6a: with nothing to cite, the draft could not be saved."""
+    case = next(b for b in load_cases() if not b.evidence)
+    empty = answer_without_evidence(case)
+    session = session_for(case.case.case_id)
+    result = assess_vendor(scripted(empty), session, agent_version="t")
+    assert result.stop_reason is StopReason.AWAITING_HUMAN, result.problems
+    assert {f.status.value for f in result.findings} == {"INSUFFICIENT_EVIDENCE"}
+
+
+def answer_without_evidence(case):
+    return {
+        "summary": "No evidence was supplied, so ask the vendor for an audit report.",
+        "controls": [
+            {
+                "control": f.control_family.value, "status": "INSUFFICIENT_EVIDENCE",
+                "evidence_state": "MISSING", "citations": [], "rationale": "Nothing supplied.",
+                "uncertainty": "HIGH", "next_action": "REQUEST_EVIDENCE",
+            }
+            for f in case.scenario.gold.findings
+        ],
+        "suggested_tier": "CRITICAL", "tier_reason": "No evidence.", "unresolved_questions": [],
+    }  # fmt: skip
+
+
 def test_an_altered_quote_is_rejected(session_for):
     case = bundle()
     altered = answer(case)
