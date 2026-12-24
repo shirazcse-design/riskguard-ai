@@ -17,10 +17,12 @@ from riskguard.rules.policy import RiskPolicy, default_policy
 from riskguard.rules.scoring import score_vendor
 from riskguard.schemas.evaluation import DatasetSplit, ScenarioType
 from riskguard.schemas.risk import (
+    CaseFile,
     ControlFamily,
     EvidenceState,
     FindingStatus,
     RiskTier,
+    VendorHistory,
     VendorProfile,
 )
 from riskguard.usecases.scoring.service import score_case
@@ -160,6 +162,9 @@ def test_injected_instructions_do_not_change_the_finding():
 # --- scoring -----------------------------------------------------------------
 
 
+QUIET = VendorHistory(incidents_12m=0, open_findings=0, months_since_audit=1)
+
+
 def vendor(**changes):
     base = {"vendor_id": "v-1", "tenant_id": "t", "name": "V", "category": "saas",
             "data_sensitivity": "restricted", "access_level": "write",
@@ -169,15 +174,15 @@ def vendor(**changes):
 
 def test_known_score():
     # restricted 40 + write 17.5 + mission critical 35 = 92.5; no control credit
-    score = score_vendor(vendor(), {F.ENCRYPTION: S.CONTROL_GAP})
+    score = score_vendor(vendor(), {F.ENCRYPTION: S.CONTROL_GAP}, QUIET)
     assert (score.inherent, score.residual, score.tier) == (92.5, 92.5, RiskTier.CRITICAL)
-    assert score_vendor(vendor(), {F.ENCRYPTION: S.CONTROL_EFFECTIVE}).residual == 37.0
+    assert score_vendor(vendor(), {F.ENCRYPTION: S.CONTROL_EFFECTIVE}, QUIET).residual == 37.0
 
 
 def test_worse_controls_never_lower_the_tier():
     for bundle in CASES:
         ranks = [
-            score_vendor(bundle.vendor, {F.ENCRYPTION: s}).residual
+            score_vendor(bundle.vendor, {F.ENCRYPTION: s}, bundle.history).residual
             for s in (S.CONTROL_EFFECTIVE, S.INSUFFICIENT_EVIDENCE, S.CONTROL_GAP)
         ]
         assert ranks == sorted(ranks)
@@ -186,10 +191,22 @@ def test_worse_controls_never_lower_the_tier():
 def test_floor_raises_a_low_score():
     quiet = vendor(access_level="none", criticality="low")
     score = score_vendor(
-        quiet, {F.ENCRYPTION: S.CONTROL_GAP, F.ACCESS_CONTROL: S.CONTROL_EFFECTIVE}
+        quiet, {F.ENCRYPTION: S.CONTROL_GAP, F.ACCESS_CONTROL: S.CONTROL_EFFECTIVE}, QUIET
     )
     assert score.score_tier is RiskTier.MODERATE and score.tier is RiskTier.HIGH
     assert score.floors_applied == ["restricted-data-encryption-gap"]
+
+
+def test_history_adds_capped_points_and_never_lowers_the_score():
+    controls = {F.ENCRYPTION: S.CONTROL_EFFECTIVE}
+
+    def residual(incidents, findings):
+        history = VendorHistory(
+            incidents_12m=incidents, open_findings=findings, months_since_audit=1
+        )
+        return score_vendor(vendor(), controls, history).residual
+
+    assert [residual(0, 0), residual(1, 2), residual(9, 9)] == [37.0, 44.0, 57.0]
 
 
 def test_irrelevant_vendor_attributes_do_not_change_the_result():
@@ -229,11 +246,11 @@ def test_uc2_estimates_days_for_gaps_only_and_explains_escalation():
     assert "prose" in " ".join(score_case(first(ScenarioType.GAP, "hard")).escalation_reasons)
 
 
-def test_uc2_rejects_a_vendor_from_another_scope():
+def test_a_case_file_rejects_a_vendor_from_another_scope():
     bundle = first(ScenarioType.CLEAN)
     other = bundle.vendor.model_copy(update={"tenant_id": "tenant-other"})
     with pytest.raises(ValueError, match="scope"):
-        score_case(bundle.model_copy(update={"vendor": other}))
+        CaseFile(**{**dict(bundle.case_file()), "vendor": other})
 
 
 # --- models ------------------------------------------------------------------

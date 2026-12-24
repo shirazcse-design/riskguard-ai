@@ -19,8 +19,9 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["scikit-learn>=1.6", "numpy>=2.0", "scipy>=1.11"]
 mcp = ["mcp>=2.3,<3"]
+agents = ["azure-ai-projects>=2.12,<3", "azure-identity>=1.27"]
 app = ["fastapi>=0.115", "uvicorn>=0.30", "streamlit>=1.40", "plotly>=5.24", "httpx>=0.27"]
-dev = ["pytest>=8", "ruff>=0.8", "pip-audit>=2.7", "bandit>=1.8"]
+dev = ["pytest>=8", "pypdf>=5", "ruff>=0.8", "pip-audit>=2.7", "bandit>=1.8"]
 
 [tool.setuptools.packages.find]
 include = ["riskguard*"]
@@ -43,6 +44,7 @@ select = ["E", "F", "I", "B", "UP", "S"]
 # Long lines are data (sentences and tables), not logic.
 "riskguard/datagen/cases.py" = ["E501"]
 "riskguard/datagen/finding_texts.py" = ["E501"]
+"riskguard/rag/queries.py" = ["E501"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "scripts"]

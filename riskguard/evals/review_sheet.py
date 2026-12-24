@@ -22,7 +22,7 @@ def render() -> str:
         "## 1. Scoring policy: do these choices look right?",
         "",
         "Score = inherent risk (0–100) x (1 - "
-        f"{policy.max_control_reduction} x control effectiveness). "
+        f"{policy.max_control_reduction} x control effectiveness) + history points, capped at 100. "
         "Edit `data/policies/risk_policy.json` to change anything here.",
         "",
         "| Input | Weight | Levels |",
@@ -34,6 +34,8 @@ def render() -> str:
     cuts = ", ".join(f"{t.value} from {v:g}" for t, v in policy.tier_thresholds.items())
     credit = ", ".join(f"{s.value} {v}" for s, v in policy.control_credit.items())
     lines += ["", f"- Tiers: LOW below that, {cuts}.", f"- Control credit: {credit}."]
+    for name, rule in policy.history_points.model_dump().items():
+        lines.append(f"- History: {rule['per_item']:g} points per {name} (max {rule['max']:g}).")
     for floor in policy.floors:
         lines.append(f"- Floor `{floor.id}`: at least {floor.tier.value}.")
     lines += ["", "**Control requirements**", ""]
@@ -54,7 +56,9 @@ def render() -> str:
         if b.scenario.difficulty != "medium":
             continue
         gold = b.scenario.gold
-        score = score_vendor(b.vendor, {f.control_family: f.status for f in gold.findings})
+        score = score_vendor(
+            b.vendor, {f.control_family: f.status for f in gold.findings}, b.history
+        )
         issues = [
             f"{f.control_family.value}: "
             + ("gap" if f.status == "CONTROL_GAP" else f.evidence_state.value.lower())

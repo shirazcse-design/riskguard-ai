@@ -9,6 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlparse
 
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -45,6 +46,10 @@ class Settings(BaseSettings):
     azure_openai_large_model: str | None = None
     azure_openai_embedding_model: str | None = None
 
+    # Foundry project for Agent Service. Derived from the model endpoint when unset.
+    foundry_project_endpoint: str | None = None
+    foundry_project_name: str = "riskguard-ai"
+
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_base_url: str | None = Field(
@@ -58,6 +63,15 @@ class Settings(BaseSettings):
     spend_ledger_path: Path = Field(
         default=REPO_ROOT / "data/private/spend.db", validation_alias="RG_SPEND_LEDGER_PATH"
     )
+
+    def project_endpoint(self) -> str:
+        if self.foundry_project_endpoint:
+            return self.foundry_project_endpoint
+        host = urlparse(self.azure_openai_endpoint or "").hostname
+        if not host:
+            raise RuntimeError("no Foundry project endpoint is configured")
+        resource = host.split(".")[0]
+        return f"https://{resource}.services.ai.azure.com/api/projects/{self.foundry_project_name}"
 
     def missing_live_keys(self) -> list[str]:
         """Names (never values) of settings needed for live calls that are unset."""

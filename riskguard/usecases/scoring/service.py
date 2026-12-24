@@ -15,8 +15,13 @@ from riskguard.rules.engine import RuleOutcome, assess_control
 from riskguard.rules.policy import RiskPolicy, default_policy
 from riskguard.rules.scoring import RiskScore, score_vendor
 from riskguard.schemas.common import Identifier, StrictModel
-from riskguard.schemas.evaluation import CaseBundle
-from riskguard.schemas.risk import ControlFamily, FindingStatus, RiskTier, apply_tier_floor
+from riskguard.schemas.risk import (
+    CaseFile,
+    ControlFamily,
+    FindingStatus,
+    RiskTier,
+    apply_tier_floor,
+)
 
 
 class DurationEstimate(StrictModel):
@@ -42,27 +47,24 @@ class ScoringResult(StrictModel):
 
 
 def score_case(
-    bundle: CaseBundle, *, policy: RiskPolicy | None = None, tracer: Tracer | None = None
+    file: CaseFile, *, policy: RiskPolicy | None = None, tracer: Tracer | None = None
 ) -> ScoringResult:
     policy, tracer = policy or default_policy(), tracer or NoopTracer()
-    vendor, history, case = bundle.vendor, bundle.history, bundle.case
-    if vendor.vendor_id != case.scope.vendor_id or vendor.tenant_id != case.tenant_id:
-        raise ValueError("vendor does not match the case scope")
+    vendor, history, case = file.vendor, file.history, file.case
 
     with tracer.span(
-        "uc2-scoring",
-        as_type="agent",
-        input={"case_id": case.case_id, "evidence_ids": [e.evidence_id for e in bundle.evidence]},
+        "uc2-scoring",  # rules and ML, not an agent
+        input={"case_id": case.case_id, "evidence_ids": [e.evidence_id for e in file.evidence]},
         metadata={"use_case": "uc2", "policy_version": policy.version},
     ) as root:
         with tracer.span("rules.assess_controls", as_type="guardrail") as span:
             outcomes = [
-                assess_control(case, family, bundle.evidence, bundle.scenario.as_of, policy)
+                assess_control(case, family, file.evidence, file.as_of, policy)
                 for family in case.scope.control_families
             ]
             span.update(output={o.control_family.value: o.status.value for o in outcomes})
         controls = {o.control_family: o.status for o in outcomes}
-        heuristic = score_vendor(vendor, controls, policy)
+        heuristic = score_vendor(vendor, controls, history, policy)
 
         with tracer.span("ml.predict", as_type="tool") as span:
             name, model = tier_model.trained()

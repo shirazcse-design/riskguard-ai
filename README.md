@@ -2,12 +2,12 @@
 
 An agentic enterprise risk management platform: vendor risk assessment, scoring, monitoring, AI agent governance, remediation planning, security questionnaires and risk acceptance. It is an AI Product Manager portfolio project that uses synthetic data only.
 
-**Status: early build.** Risk scoring (UC2) works from code; there is no user interface or agent yet. Baselines on synthetic data are in [docs/reports/phase2-baselines.md](docs/reports/phase2-baselines.md). See [docs/roadmap.md](docs/roadmap.md).
+**Status: early build.** Risk scoring (UC2) and the vendor assessment agent (UC1) work from code; there is no user interface yet. The agent is published in Microsoft Foundry and monitored in Langfuse. Baselines on synthetic data are in [docs/reports](docs/reports). See [docs/roadmap.md](docs/roadmap.md).
 
 ## Setup
 ```bash
 python3.12 -m venv .venv
-.venv/bin/python -m pip install -c requirements/constraints.txt -e ".[ml,mcp,app,dev]"
+.venv/bin/python -m pip install -c requirements/constraints.txt -e ".[ml,mcp,agents,app,dev]"
 [ -f .env ] || cp .env.example .env    # then fill in your own values
 .venv/bin/pytest -q -m "not live"
 ```

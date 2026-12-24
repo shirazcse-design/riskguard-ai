@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements/constraints.txt
-      - run: python -m pip install -c requirements/constraints.txt -e ".[ml,mcp,app,dev]"
+      - run: python -m pip install -c requirements/constraints.txt -e ".[ml,mcp,agents,app,dev]"
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q -m "not live"
@@ -45,7 +45,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements/constraints.txt
-      - run: python -m pip install -c requirements/constraints.txt -e ".[ml,mcp,app,dev]"
+      - run: python -m pip install -c requirements/constraints.txt -e ".[ml,mcp,agents,app,dev]"
       # CVE-2026-137940 (Pillow ImageMath crash): no fixed release as of 2026-12-23. Pillow is
       # only a Streamlit dependency and RiskGuard never uses ImageMath. Remove once fixed.
       - run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940

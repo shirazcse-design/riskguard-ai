@@ -1,8 +1,8 @@
 # Phase 2 baselines
 
-Dataset `synthetic-v1`, policy `risk-policy-v1`. Models are selected on the development split and compared on the calibration split. The locked test is untouched.
+Dataset `synthetic-v2`, policy `risk-policy-v2`. Models are selected on the development split and compared on the calibration split. The locked test is untouched.
 
-**Read this first.** All data and labels are synthetic and not yet human reviewed. The tier and duration labels come from formulas we wrote, and the tier formula includes signals the heuristic ignores. These numbers show that the pipeline works, not that it would predict real vendors.
+**Read this first.** All data and labels are synthetic. The owner agreed with a sample of 14 case tiers under policy v1; nothing else has human labels. We wrote both the formula behind the historical tiers and the policy, so they share signals such as incidents. These numbers show that the pipeline works, not that it would predict real vendors.
 
 ## Rules on golden cases (development)
 
@@ -12,9 +12,9 @@ Of 48 controls, rules decided 42 (0 wrong) and escalated 6 whose facts appear on
 
 | Arm | Accuracy | Macro F1 (95% CI) | High-risk recall (95% CI) | Too low | Too high |
 |---|---|---|---|---|---|
-| heuristic | 0.74 | 0.80 (0.68–0.84) | 0.60 (0.45–0.72), 28/47 | 51 | 8 |
+| heuristic | 0.83 | 0.71 (0.66–0.87) | 0.89 (0.77–0.95), 42/47 | 12 | 26 |
 | ml (logistic(alpha=0.1)) | 0.78 | 0.66 (0.61–0.82) | 0.89 (0.77–0.95), 42/47 | 25 | 25 |
-| combined (higher of the two) | 0.80 | 0.67 (0.63–0.84) | 0.89 (0.77–0.95), 42/47 | 16 | 29 |
+| combined (higher of the two) | 0.79 | 0.64 (0.59–0.83) | 0.91 (0.80–0.97), 43/47 | 8 | 40 |
 
 High risk means HIGH or CRITICAL. CRITICAL assessments evaluated: 1. That class is a quarter of macro F1 yet barely measured, so compare methods on accuracy, high-risk recall and the direction of errors instead.
 

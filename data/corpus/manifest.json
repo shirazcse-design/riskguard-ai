@@ -1,0 +1,101 @@
+[
+ {
+  "doc_id": "tprm-standard-v3",
+  "title": "Third-Party Risk Management Standard",
+  "tenant_id": "tenant-acme",
+  "version": "3.0",
+  "effective_date": "2026-07-01",
+  "status": "APPROVED",
+  "sha256": "aaecea68881204359f3378374da3ceda02f088bbd81a797e252db4b50f71aa68"
+ },
+ {
+  "doc_id": "tprm-standard-v2",
+  "title": "Third-Party Risk Management Standard",
+  "tenant_id": "tenant-acme",
+  "version": "2.0",
+  "effective_date": "2024-07-01",
+  "status": "SUPERSEDED",
+  "sha256": "83f1906542fefb6b661d5b011d214c42ba6bbd6fa44db7317af5e25a64e0bdb4"
+ },
+ {
+  "doc_id": "control-requirements",
+  "title": "Vendor Control Requirements",
+  "tenant_id": "tenant-acme",
+  "version": "1.3",
+  "effective_date": "2026-07-01",
+  "status": "APPROVED",
+  "sha256": "b5cb21aa06561105d3b9bb6285ad58d5a532b53c2597ab909185aad7378d2dd7"
+ },
+ {
+  "doc_id": "risk-appetite",
+  "title": "Risk Appetite Statement",
+  "tenant_id": "tenant-acme",
+  "version": "1.1",
+  "effective_date": "2026-01-15",
+  "status": "APPROVED",
+  "sha256": "fcebd828b1ff6b1466c037d71ee83ad0acf5c2f05253bae7da1576be1d79b16f"
+ },
+ {
+  "doc_id": "risk-acceptance",
+  "title": "Risk Acceptance Standard",
+  "tenant_id": "tenant-acme",
+  "version": "1.0",
+  "effective_date": "2026-07-01",
+  "status": "APPROVED",
+  "sha256": "b1b85958fe45956077846363da590f416ca587b87f9c3429756c4b4a88ec000a"
+ },
+ {
+  "doc_id": "remediation-standard",
+  "title": "Remediation Standard",
+  "tenant_id": "tenant-acme",
+  "version": "1.0",
+  "effective_date": "2026-07-01",
+  "status": "APPROVED",
+  "sha256": "b049631f777f58737c5ca1864d27b7711b8051c2a176a4a9a25befc0d21b8a75"
+ },
+ {
+  "doc_id": "ai-governance-standard",
+  "title": "AI Agent Governance Standard",
+  "tenant_id": "tenant-acme",
+  "version": "1.0",
+  "effective_date": "2026-09-01",
+  "status": "APPROVED",
+  "sha256": "7e4192a335a2a77abc3a30927a01381d76d53cf6f7de69a2b32cd3edb3f68bb8"
+ },
+ {
+  "doc_id": "monitoring-standard",
+  "title": "Vendor Monitoring Standard",
+  "tenant_id": "tenant-acme",
+  "version": "1.0",
+  "effective_date": "2026-07-01",
+  "status": "APPROVED",
+  "sha256": "a4e6060a19bd6989d587983798a6ecfee6f6c9a671e19549eea94fb96685089d"
+ },
+ {
+  "doc_id": "acme-security-overview",
+  "title": "Acme Customer Security Overview",
+  "tenant_id": "tenant-acme",
+  "version": "2.1",
+  "effective_date": "2026-10-01",
+  "status": "APPROVED",
+  "sha256": "94b5f25f13365e3461bf5b553d17d408ff4ed949429bdc707e7ddf40c552e7a7"
+ },
+ {
+  "doc_id": "ai-policy-draft",
+  "title": "AI Agent Governance Standard (draft)",
+  "tenant_id": "tenant-acme",
+  "version": "2.0-draft",
+  "effective_date": "2027-01-01",
+  "status": "DRAFT",
+  "sha256": "ad9865ce6cf497e28c3110a9a15937c4ab8a5f6df2e4edaae3f2c0761bf9d3c4"
+ },
+ {
+  "doc_id": "globex-tprm-standard",
+  "title": "Globex Vendor Standard",
+  "tenant_id": "tenant-globex",
+  "version": "1.0",
+  "effective_date": "2026-03-01",
+  "status": "APPROVED",
+  "sha256": "17f3cc515d7cfd596a1428df220a99724b886b4715a436267043744be641fb16"
+ }
+]

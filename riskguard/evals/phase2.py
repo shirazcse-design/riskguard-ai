@@ -11,6 +11,7 @@ split is never loaded into a metric here.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from collections import Counter
@@ -21,7 +22,7 @@ import numpy as np
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from riskguard.config import REPO_ROOT, get_settings
-from riskguard.datagen.build import DATASET_VERSION, load, load_cases
+from riskguard.datagen.build import DATASET_VERSION, load, load_cases, path_for
 from riskguard.evals.metrics import classification_report, wilson_interval
 from riskguard.ml import remediation_model, text_classifier, tier_model
 from riskguard.rules.engine import assess_control
@@ -32,6 +33,10 @@ from riskguard.schemas.risk import RiskTier, apply_tier_floor
 PAID_FILE = REPO_ROOT / "data/eval/phase2_paid_predictions.json"
 REPORT = REPO_ROOT / "docs/reports/phase2-baselines"
 DEV, CAL, LOCKED = DatasetSplit
+
+
+def texts_hash() -> str:
+    return hashlib.sha256(path_for("finding_texts").read_bytes()).hexdigest()
 
 
 def split_of(name: str, split: DatasetSplit) -> list:
@@ -241,7 +246,7 @@ def run_paid(confirm: bool) -> None:
     PAID_FILE.write_text(
         json.dumps(
             {
-                "dataset": DATASET_VERSION,
+                "texts_sha256": texts_hash(),
                 "text_ids": [t.text_id for t in cal],
                 "embedding": {
                     "model": settings.azure_openai_embedding_model,
@@ -264,8 +269,8 @@ def load_paid() -> dict[str, Any] | None:
         return None
     paid = json.loads(PAID_FILE.read_text())
     current = [t.text_id for t in split_of("finding_texts", CAL)]
-    if paid["dataset"] != DATASET_VERSION or paid["text_ids"] != current:
-        raise RuntimeError("saved paid predictions belong to a different dataset")
+    if paid["texts_sha256"] != texts_hash() or paid["text_ids"] != current:
+        raise RuntimeError("saved paid predictions belong to different sentences")
     return paid
 
 
@@ -281,10 +286,10 @@ def render(result: dict[str, Any]) -> str:
         f"Dataset `{result['dataset']}`, policy `{result['policy']}`. Models are selected on the "
         "development split and compared on the calibration split. The locked test is untouched.",
         "",
-        "**Read this first.** All data and labels are synthetic and not yet human reviewed. The "
-        "tier and duration labels come from formulas we wrote, and the tier formula includes "
-        "signals the heuristic ignores. These numbers show that the pipeline works, not that it "
-        "would predict real vendors.",
+        "**Read this first.** All data and labels are synthetic. The owner agreed with a sample of "
+        "14 case tiers under policy v1; nothing else has human labels. We wrote both the formula "
+        "behind the historical tiers and the policy, so they share signals such as incidents. "
+        "These numbers show that the pipeline works, not that it would predict real vendors.",
         "",
         "## Rules on golden cases (development)",
         "",

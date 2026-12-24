@@ -1,4 +1,5 @@
-"""Heuristic risk score: inherent risk reduced by control effectiveness, then policy floors.
+"""Heuristic risk score: inherent risk reduced by control effectiveness, plus points for recent
+incidents and open findings, then policy floors.
 
 Only the fields used here can move a tier. Vendor name, country and category are not among them.
 """
@@ -13,6 +14,7 @@ from riskguard.schemas.risk import (
     ControlFamily,
     FindingStatus,
     RiskTier,
+    VendorHistory,
     VendorProfile,
     apply_tier_floor,
 )
@@ -26,12 +28,14 @@ class RiskScore(StrictModel):
     score_tier: RiskTier
     tier: RiskTier  # after floors
     drivers: dict[str, float]  # points each input adds to the inherent score
+    history_points: dict[str, float]
     floors_applied: list[Identifier]
 
 
 def score_vendor(
     vendor: VendorProfile,
     controls: Mapping[ControlFamily, FindingStatus],
+    history: VendorHistory,
     policy: RiskPolicy | None = None,
 ) -> RiskScore:
     if not controls:
@@ -47,7 +51,15 @@ def score_vendor(
     }
     inherent = sum(drivers.values())
     effectiveness = sum(policy.control_credit[s] for s in controls.values()) / len(controls)
-    residual = inherent * (1 - policy.max_control_reduction * effectiveness)
+    history_points = {
+        "incidents_12m": policy.history_points.incidents_12m.points(history.incidents_12m),
+        "open_findings": policy.history_points.open_findings.points(history.open_findings),
+    }
+    residual = min(
+        100.0,
+        inherent * (1 - policy.max_control_reduction * effectiveness)
+        + sum(history_points.values()),
+    )
 
     score_tier = RiskTier.LOW
     for tier in list(RiskTier)[1:]:
@@ -76,5 +88,6 @@ def score_vendor(
         score_tier=score_tier,
         tier=tier,
         drivers={k: round(v, 2) for k, v in drivers.items()},
+        history_points=history_points,
         floors_applied=applied,
     )

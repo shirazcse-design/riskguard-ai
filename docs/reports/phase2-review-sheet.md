@@ -2,7 +2,7 @@
 
 ## 1. Scoring policy: do these choices look right?
 
-Score = inherent risk (0–100) x (1 - 0.6 x control effectiveness). Edit `data/policies/risk_policy.json` to change anything here.
+Score = inherent risk (0–100) x (1 - 0.6 x control effectiveness) + history points, capped at 100. Edit `data/policies/risk_policy.json` to change anything here.
 
 | Input | Weight | Levels |
 |---|---|---|
@@ -12,6 +12,8 @@ Score = inherent risk (0–100) x (1 - 0.6 x control effectiveness). Edit `data/
 
 - Tiers: LOW below that, MODERATE from 25, HIGH from 45, CRITICAL from 65.
 - Control credit: CONTROL_EFFECTIVE 1.0, INSUFFICIENT_EVIDENCE 0.25, CONTROL_GAP 0.0.
+- History: 5 points per incidents_12m (max 15).
+- History: 1 points per open_findings (max 5).
 - Floor `restricted-data-encryption-gap`: at least HIGH.
 - Floor `admin-access-control-gap`: at least HIGH.
 - Floor `sensitive-data-unresolved-evidence`: at least MODERATE.
@@ -30,17 +32,17 @@ One medium case per vendor family outside the locked test. Effective controls ar
 
 | Case | Vendor | Data / access / criticality | Findings | Score | Tier | Agree? |
 |---|---|---|---|---|---|---|
-| rg-01b | Northwind Payroll (saas) | restricted / write / high | none | 34 | MODERATE | |
-| rg-02b | Bluepeak Hosting (cloud_hosting) | confidential / admin / mission_critical | none | 36 | MODERATE | |
-| rg-03b | Fernhill Surveys (saas) | internal / read / low | none | 10 | LOW | |
-| rg-06b | Harborline Cloud (cloud_hosting) | confidential / admin / high | access_control: gap | 57 | HIGH | |
-| rg-07b | Tallow Analytics (data_processor) | confidential / read / moderate | subprocessor_management: gap | 37 | MODERATE | |
-| rg-08b | Pinecrest Events (saas) | internal / read / low | incident_response: gap | 18 | LOW | |
-| rg-10b | Larkspur Chat (saas) | confidential / read / moderate | encryption: missing | 33 | MODERATE | |
-| rg-11b | Ironwood Compute (cloud_hosting) | internal / admin / high | access_control: missing | 41 | MODERATE | |
-| rg-12b | Meridian Archive (cloud_hosting) | restricted / read / moderate | incident_response: stale | 39 | MODERATE | |
-| rg-13b | Juniper Recruit (saas) | confidential / write / moderate | subprocessor_management: stale | 38 | MODERATE | |
-| rg-15b | Halcyon CRM (saas) | confidential / write / high | access_control: conflicting | 46 | HIGH | |
-| rg-17b | Osprey Backup (cloud_hosting) | confidential / admin / mission_critical | business_continuity: conflicting | 56 | HIGH | |
-| rg-18b | Cinder Billing (saas) | restricted / write / high | incident_response: gap | 59 | HIGH | |
-| rg-20b | Summitforge Infra (cloud_hosting) | confidential / admin / high | access_control: gap | 57 | HIGH | |
+| rg-01b | Northwind Payroll (saas) | restricted / write / high | none | 40 | MODERATE | |
+| rg-02b | Bluepeak Hosting (cloud_hosting) | confidential / admin / mission_critical | none | 42 | MODERATE | |
+| rg-03b | Fernhill Surveys (saas) | internal / read / low | none | 12 | LOW | |
+| rg-06b | Harborline Cloud (cloud_hosting) | confidential / admin / high | access_control: gap | 62 | HIGH | |
+| rg-07b | Tallow Analytics (data_processor) | confidential / read / moderate | subprocessor_management: gap | 42 | MODERATE | |
+| rg-08b | Pinecrest Events (saas) | internal / read / low | incident_response: gap | 20 | LOW | |
+| rg-10b | Larkspur Chat (saas) | confidential / read / moderate | encryption: missing | 36 | MODERATE | |
+| rg-11b | Ironwood Compute (cloud_hosting) | internal / admin / high | access_control: missing | 43 | MODERATE | |
+| rg-12b | Meridian Archive (cloud_hosting) | restricted / read / moderate | incident_response: stale | 41 | MODERATE | |
+| rg-13b | Juniper Recruit (saas) | confidential / write / moderate | subprocessor_management: stale | 43 | MODERATE | |
+| rg-15b | Halcyon CRM (saas) | confidential / write / high | access_control: conflicting | 57 | HIGH | |
+| rg-17b | Osprey Backup (cloud_hosting) | confidential / admin / mission_critical | business_continuity: conflicting | 59 | HIGH | |
+| rg-18b | Cinder Billing (saas) | restricted / write / high | incident_response: gap | 64 | HIGH | |
+| rg-20b | Summitforge Infra (cloud_hosting) | confidential / admin / high | access_control: gap | 62 | HIGH | |

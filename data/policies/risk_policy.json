@@ -1,7 +1,7 @@
 {
-  "version": "risk-policy-v1",
+  "version": "risk-policy-v2",
   "effective_date": "2026-12-01",
-  "status": "PROPOSED_AWAITING_OWNER_REVIEW",
+  "status": "APPROVED_BY_OWNER_2026-12-23",
   "inherent_weights": { "data_sensitivity": 0.4, "access_level": 0.25, "criticality": 0.35 },
   "levels": {
     "data_sensitivity": { "public": 0.0, "internal": 0.35, "confidential": 0.75, "restricted": 1.0 },
@@ -10,6 +10,10 @@
   },
   "control_credit": { "CONTROL_EFFECTIVE": 1.0, "INSUFFICIENT_EVIDENCE": 0.25, "CONTROL_GAP": 0.0 },
   "max_control_reduction": 0.6,
+  "history_points": {
+    "incidents_12m": { "per_item": 5, "max": 15 },
+    "open_findings": { "per_item": 1, "max": 5 }
+  },
   "tier_thresholds": { "MODERATE": 25, "HIGH": 45, "CRITICAL": 65 },
   "floors": [
     { "id": "restricted-data-encryption-gap", "tier": "HIGH", "data_sensitivity": ["restricted"], "control_family": "encryption", "status": ["CONTROL_GAP"] },

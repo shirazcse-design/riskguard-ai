@@ -1,0 +1,9 @@
+{
+ "riskguard-uc1-vendor-assessor": {
+  "name": "riskguard-uc1-vendor-assessor",
+  "version": "2",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_assess.v2",
+  "definition_sha256": "e540c055fe0bed5817d8562f532d078646d89fe4fdf21fb13f8770d4d4c6f902"
+ }
+}

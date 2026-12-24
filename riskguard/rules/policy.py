@@ -62,6 +62,21 @@ class Floor(StrictModel):
     status: list[FindingStatus]
 
 
+class PointRule(StrictModel):
+    per_item: float = Field(ge=0)
+    max: float = Field(ge=0)
+
+    def points(self, count: int) -> float:
+        return min(self.max, self.per_item * count)
+
+
+class HistoryPoints(StrictModel):
+    """Added after control credit, so good controls cannot cancel a poor record."""
+
+    incidents_12m: PointRule
+    open_findings: PointRule
+
+
 class RiskPolicy(StrictModel):
     version: Identifier
     effective_date: date
@@ -70,6 +85,7 @@ class RiskPolicy(StrictModel):
     levels: Levels
     control_credit: dict[FindingStatus, float]
     max_control_reduction: float = Field(ge=0, le=1)
+    history_points: HistoryPoints
     tier_thresholds: dict[RiskTier, float]
     floors: list[Floor]
     requirements: dict[ControlFamily, list[Requirement]]

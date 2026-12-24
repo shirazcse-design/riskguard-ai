@@ -1,6 +1,6 @@
 {
- "dataset": "synthetic-v1",
- "policy": "risk-policy-v1",
+ "dataset": "synthetic-v2",
+ "policy": "risk-policy-v2",
  "rules": {
   "split": "development",
   "n_controls": 48,
@@ -22,60 +22,60 @@
   },
   "arms": {
    "heuristic": {
-    "macro_f1": 0.799793956043956,
+    "macro_f1": 0.7076263420443646,
     "macro_f1_ci95": [
-     0.677,
-     0.843
+     0.655,
+     0.866
     ],
-    "accuracy": 0.7412280701754386,
-    "high_risk_recall": 0.5957446808510638,
+    "accuracy": 0.8333333333333334,
+    "high_risk_recall": 0.8936170212765957,
     "high_risk_recall_ci95": [
-     0.45341868236312644,
-     0.7236017103861182
+     0.7740546030798721,
+     0.9536959004448007
     ],
-    "high_risk_caught": 28,
-    "too_low": 51,
-    "too_high": 8,
+    "high_risk_caught": 42,
+    "too_low": 12,
+    "too_high": 26,
     "per_class": {
      "LOW": {
       "n": 70,
-      "precision": 0.673469387755102,
-      "recall": 0.9428571428571428
+      "precision": 0.8923076923076924,
+      "recall": 0.8285714285714286
      },
      "MODERATE": {
       "n": 111,
-      "precision": 0.7731958762886598,
-      "recall": 0.6756756756756757
+      "precision": 0.8545454545454545,
+      "recall": 0.8468468468468469
      },
      "HIGH": {
       "n": 46,
-      "precision": 0.84375,
-      "recall": 0.5869565217391305
+      "precision": 0.7708333333333334,
+      "recall": 0.8043478260869565
      },
      "CRITICAL": {
       "n": 1,
-      "precision": 1.0,
+      "precision": 0.2,
       "recall": 1.0
      }
     },
     "confusion": {
      "LOW": {
-      "LOW": 66,
-      "MODERATE": 3,
+      "LOW": 58,
+      "MODERATE": 11,
       "HIGH": 1,
       "CRITICAL": 0
      },
      "MODERATE": {
-      "LOW": 32,
-      "MODERATE": 75,
-      "HIGH": 4,
+      "LOW": 7,
+      "MODERATE": 94,
+      "HIGH": 10,
       "CRITICAL": 0
      },
      "HIGH": {
       "LOW": 0,
-      "MODERATE": 19,
-      "HIGH": 27,
-      "CRITICAL": 0
+      "MODERATE": 5,
+      "HIGH": 37,
+      "CRITICAL": 4
      },
      "CRITICAL": {
       "LOW": 0,
@@ -150,60 +150,60 @@
     }
    },
    "combined (higher of the two)": {
-    "macro_f1": 0.6732400555073434,
+    "macro_f1": 0.6421709115257502,
     "macro_f1_ci95": [
-     0.627,
-     0.837
+     0.595,
+     0.828
     ],
-    "accuracy": 0.8026315789473685,
-    "high_risk_recall": 0.8936170212765957,
+    "accuracy": 0.7894736842105263,
+    "high_risk_recall": 0.9148936170212766,
     "high_risk_recall_ci95": [
-     0.7740546030798721,
-     0.9536959004448007
+     0.8006819480497736,
+     0.9664064205302869
     ],
-    "high_risk_caught": 42,
-    "too_low": 16,
-    "too_high": 29,
+    "high_risk_caught": 43,
+    "too_low": 8,
+    "too_high": 40,
     "per_class": {
      "LOW": {
       "n": 70,
-      "precision": 0.8472222222222222,
-      "recall": 0.8714285714285714
+      "precision": 0.9333333333333333,
+      "recall": 0.8
      },
      "MODERATE": {
       "n": 111,
-      "precision": 0.8673469387755102,
-      "recall": 0.7657657657657657
+      "precision": 0.839622641509434,
+      "recall": 0.8018018018018018
      },
      "HIGH": {
       "n": 46,
-      "precision": 0.6923076923076923,
-      "recall": 0.782608695652174
+      "precision": 0.6415094339622641,
+      "recall": 0.7391304347826086
      },
      "CRITICAL": {
       "n": 1,
-      "precision": 0.16666666666666666,
+      "precision": 0.1111111111111111,
       "recall": 1.0
      }
     },
     "confusion": {
      "LOW": {
-      "LOW": 61,
-      "MODERATE": 8,
+      "LOW": 56,
+      "MODERATE": 13,
       "HIGH": 1,
       "CRITICAL": 0
      },
      "MODERATE": {
-      "LOW": 11,
-      "MODERATE": 85,
-      "HIGH": 15,
+      "LOW": 4,
+      "MODERATE": 89,
+      "HIGH": 18,
       "CRITICAL": 0
      },
      "HIGH": {
       "LOW": 0,
-      "MODERATE": 5,
-      "HIGH": 36,
-      "CRITICAL": 5
+      "MODERATE": 4,
+      "HIGH": 34,
+      "CRITICAL": 8
      },
      "CRITICAL": {
       "LOW": 0,

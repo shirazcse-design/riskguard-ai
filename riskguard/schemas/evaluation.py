@@ -10,13 +10,11 @@ from pydantic import Field, model_validator
 
 from riskguard.schemas.common import Identifier, StrictModel
 from riskguard.schemas.risk import (
+    CaseFile,
     ControlFamily,
-    EvidenceRecord,
     EvidenceState,
     FindingStatus,
-    RiskCase,
     RiskTier,
-    VendorProfile,
 )
 from riskguard.schemas.tools import ToolName, ToolStatus
 
@@ -74,15 +72,10 @@ class Scenario(StrictModel):
     gold: GoldLabel
 
 
-class VendorHistory(StrictModel):
-    incidents_12m: int = Field(ge=0)
-    open_findings: int = Field(ge=0)
-    months_since_audit: int = Field(ge=0)
+class CaseBundle(CaseFile):
+    """A golden case. Only evaluators see `scenario`; everything else gets `case_file()`."""
 
-
-class CaseBundle(StrictModel):
     scenario: Scenario
-    vendor: VendorProfile
-    history: VendorHistory
-    case: RiskCase
-    evidence: list[EvidenceRecord]
+
+    def case_file(self) -> CaseFile:
+        return CaseFile(**{name: getattr(self, name) for name in CaseFile.model_fields})

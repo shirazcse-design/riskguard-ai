@@ -31,6 +31,7 @@ from riskguard.schemas.risk import (
     FindingStatus,
     RiskTier,
     VendorCategory,
+    VendorHistory,
     VendorProfile,
 )
 
@@ -89,7 +90,11 @@ def heuristic_tier(r: TierRecord) -> RiskTier:
     status = {f: FindingStatus.CONTROL_EFFECTIVE for f in ControlFamily}
     status |= dict.fromkeys(r.gap_families, FindingStatus.CONTROL_GAP)
     status |= dict.fromkeys(r.unresolved_families, FindingStatus.INSUFFICIENT_EVIDENCE)
-    return score_vendor(vendor, status).tier
+    history = VendorHistory(
+        incidents_12m=r.incidents_12m, open_findings=r.open_findings,
+        months_since_audit=r.months_since_audit,
+    )  # fmt: skip
+    return score_vendor(vendor, status, history).tier
 
 
 def candidates() -> dict[str, Pipeline]:

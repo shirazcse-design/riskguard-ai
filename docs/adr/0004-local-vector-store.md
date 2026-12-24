@@ -8,4 +8,6 @@
 
 **Trade-off.** No managed scaling or service-level access control. Tenant filtering is enforced in our code and tested.
 
+**Measured.** Vector search beat keyword and hybrid search on development queries, so it is the default; keyword search is the fallback when embeddings are unavailable. See `docs/reports/phase3-retrieval.md`.
+
 **Revisit when** the corpus outgrows memory or a cloud deployment is approved.

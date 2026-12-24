@@ -139,6 +139,11 @@ class LangfuseTracer:
         )
         return cls(client, base_metadata=base_metadata)
 
+    @property
+    def client(self) -> Any:
+        """The Langfuse client, for read-only queries and dashboard setup."""
+        return self._client
+
     @contextmanager
     def _guarded(self, operation: str, open_: Callable[[], Any]) -> Iterator[Any]:
         """Enter a client context manager, swallowing its failures but never the caller's."""

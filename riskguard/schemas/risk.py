@@ -79,6 +79,12 @@ class VendorProfile(StrictModel):
     is_synthetic: Literal[True] = True
 
 
+class VendorHistory(StrictModel):
+    incidents_12m: int = Field(ge=0)
+    open_findings: int = Field(ge=0)
+    months_since_audit: int = Field(ge=0)
+
+
 class CaseStatus(StrEnum):
     INTAKE = "INTAKE"
     IN_PROGRESS = "IN_PROGRESS"
@@ -226,4 +232,23 @@ class Finding(StrictModel):
             raise ValueError("rules must run first")
         if len(self.decision_path) > 1 and not self.escalation_reason:
             raise ValueError("escalation beyond rules requires escalation_reason")
+        return self
+
+
+class CaseFile(StrictModel):
+    """Everything the application knows about one case."""
+
+    as_of: datetime  # the clock used for freshness checks
+    vendor: VendorProfile
+    history: VendorHistory
+    case: RiskCase
+    evidence: list[EvidenceRecord]
+
+    @model_validator(mode="after")
+    def _one_scope(self) -> CaseFile:
+        scope = (self.case.tenant_id, self.case.case_id, self.case.scope.vendor_id)
+        if (self.vendor.tenant_id, self.vendor.vendor_id) != (scope[0], scope[2]):
+            raise ValueError("vendor does not match the case scope")
+        if any((e.tenant_id, e.case_id, e.vendor_id) != scope for e in self.evidence):
+            raise ValueError("evidence does not match the case scope")
         return self

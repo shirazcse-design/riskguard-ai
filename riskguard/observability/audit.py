@@ -6,14 +6,13 @@ any in-place edit, deletion or reordering is detected by `verify()`.
 The chain is tamper-EVIDENT, not tamper-PROOF: someone with write access to the storage can
 rewrite the entire chain consistently. Tamper resistance requires anchoring the head hash
 outside the writer's control (e.g. WORM/immutable storage or periodically signed digests),
-which is planned for the persistent store and not provided by this in-memory implementation.
+which this project does not provide.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Iterable
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -61,19 +60,8 @@ def _compute_hash(payload: dict[str, Any]) -> str:
 class AuditLog:
     """In-memory append-only audit log. No update or delete operations are exposed."""
 
-    def __init__(self, sink: Callable[[AuditEvent], None] | None = None) -> None:
+    def __init__(self) -> None:
         self._events: list[AuditEvent] = []
-        self._sink = sink  # e.g. append-only persistence; called after each append
-
-    @classmethod
-    def from_events(
-        cls, events: Iterable[AuditEvent], sink: Callable[[AuditEvent], None] | None = None
-    ) -> AuditLog:
-        """Rebuild a log from persisted events, refusing a broken chain."""
-        log = cls(sink=sink)
-        log._events = list(events)
-        log.verify()
-        return log
 
     def append(
         self,
@@ -86,9 +74,9 @@ class AuditLog:
         outcome: AuditOutcome,
         details: dict[str, Any] | None = None,
     ) -> AuditEvent:
-        prev_hash = self._events[-1].hash if self._events else GENESIS_HASH
+        previous = self._last()
         payload: dict[str, Any] = {
-            "sequence": len(self._events),
+            "sequence": previous.sequence + 1 if previous else 0,
             "event_id": f"audit-{uuid4().hex}",
             "timestamp": utcnow(),
             "tenant_id": tenant_id,
@@ -98,24 +86,28 @@ class AuditLog:
             "action": action,
             "outcome": outcome,
             "details": redact(details or {}),
-            "prev_hash": prev_hash,
+            "prev_hash": previous.hash if previous else GENESIS_HASH,
         }
         event = AuditEvent(**payload, hash=_compute_hash(payload))
-        self._events.append(event)
-        if self._sink is not None:
-            self._sink(event)
+        self._store(event)
         return event
+
+    def _last(self) -> AuditEvent | None:
+        return self._events[-1] if self._events else None
+
+    def _store(self, event: AuditEvent) -> None:
+        self._events.append(event)
 
     @property
     def events(self) -> tuple[AuditEvent, ...]:
         return tuple(self._events)
 
     def __len__(self) -> int:
-        return len(self._events)
+        return len(self.events)
 
     def verify(self) -> None:
         """Raise AuditIntegrityError if any event was altered, removed or reordered."""
-        verify_chain(self._events)
+        verify_chain(self.events)
 
 
 def verify_chain(events: list[AuditEvent] | tuple[AuditEvent, ...]) -> None:

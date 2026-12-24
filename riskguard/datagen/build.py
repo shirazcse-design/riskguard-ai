@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from riskguard.config import REPO_ROOT
-from riskguard.datagen.cases import build_cases
+from riskguard.datagen.cases import build_cases, build_decoy_cases
 from riskguard.datagen.finding_texts import FindingText, build_finding_texts
 from riskguard.datagen.history import (
     RemediationRecord,
@@ -21,12 +21,14 @@ from riskguard.datagen.history import (
 )
 from riskguard.schemas.common import StrictModel
 from riskguard.schemas.evaluation import CaseBundle, DatasetSplit
+from riskguard.schemas.risk import CaseFile
 
 DATA_DIR = REPO_ROOT / "data/synthetic"
-DATASET_VERSION = "synthetic-v1"
+DATASET_VERSION = "synthetic-v2"  # v2: tiers relabelled under risk-policy-v2
 
 DATASETS: dict[str, tuple[type[StrictModel], Callable[[], Sequence[StrictModel]]]] = {
     "cases": (CaseBundle, build_cases),
+    "decoy_cases": (CaseFile, build_decoy_cases),
     "tier_history": (TierRecord, build_tier_history),
     "remediation_history": (RemediationRecord, build_remediation_history),
     "finding_texts": (FindingText, build_finding_texts),
