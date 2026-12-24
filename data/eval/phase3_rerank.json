@@ -1,0 +1,212 @@
+{
+ "model": "gpt-5.4-mini",
+ "prompt_version": "rerank.v1",
+ "cost_usd": 0.0325974,
+ "results": {
+  "keyword-00": {
+   "ids": [
+    "tprm-standard-v3.s3"
+   ],
+   "latency_ms": 1001.6913750005187
+  },
+  "keyword-01": {
+   "ids": [
+    "tprm-standard-v3.s5"
+   ],
+   "latency_ms": 891.1984589940403
+  },
+  "keyword-02": {
+   "ids": [
+    "tprm-standard-v3.s6"
+   ],
+   "latency_ms": 1094.3152919935528
+  },
+  "keyword-04": {
+   "ids": [
+    "control-requirements.s1",
+    "acme-security-overview.s1"
+   ],
+   "latency_ms": 974.5844999997644
+  },
+  "keyword-06": {
+   "ids": [
+    "control-requirements.s3",
+    "acme-security-overview.s3"
+   ],
+   "latency_ms": 1410.9112080041086
+  },
+  "keyword-07": {
+   "ids": [
+    "control-requirements.s4",
+    "acme-security-overview.s4"
+   ],
+   "latency_ms": 1413.12562499661
+  },
+  "keyword-08": {
+   "ids": [
+    "acme-security-overview.s5",
+    "control-requirements.s5"
+   ],
+   "latency_ms": 872.6551250001648
+  },
+  "keyword-11": {
+   "ids": [
+    "remediation-standard.s2"
+   ],
+   "latency_ms": 711.311167004169
+  },
+  "keyword-12": {
+   "ids": [
+    "remediation-standard.s3"
+   ],
+   "latency_ms": 795.8138329995563
+  },
+  "keyword-13": {
+   "ids": [
+    "remediation-standard.s1"
+   ],
+   "latency_ms": 558.918333001202
+  },
+  "keyword-14": {
+   "ids": [
+    "ai-governance-standard.s1"
+   ],
+   "latency_ms": 750.027083005989
+  },
+  "keyword-15": {
+   "ids": [
+    "ai-governance-standard.s3"
+   ],
+   "latency_ms": 903.7075420055771
+  },
+  "keyword-16": {
+   "ids": [
+    "ai-governance-standard.s4"
+   ],
+   "latency_ms": 766.3160420052009
+  },
+  "keyword-19": {
+   "ids": [
+    "acme-security-overview.s7"
+   ],
+   "latency_ms": 807.5537500117207
+  },
+  "paraphrase-02": {
+   "ids": [
+    "tprm-standard-v3.s2"
+   ],
+   "latency_ms": 864.4064580003032
+  },
+  "paraphrase-03": {
+   "ids": [
+    "tprm-standard-v3.s1"
+   ],
+   "latency_ms": 1014.9746670067543
+  },
+  "paraphrase-04": {
+   "ids": [
+    "control-requirements.s1"
+   ],
+   "latency_ms": 1087.513417005539
+  },
+  "paraphrase-05": {
+   "ids": [
+    "acme-security-overview.s2",
+    "control-requirements.s2"
+   ],
+   "latency_ms": 929.8676250036806
+  },
+  "paraphrase-06": {
+   "ids": [
+    "control-requirements.s4"
+   ],
+   "latency_ms": 1136.109833008959
+  },
+  "paraphrase-07": {
+   "ids": [
+    "risk-appetite.s1"
+   ],
+   "latency_ms": 749.1113340074662
+  },
+  "paraphrase-08": {
+   "ids": [
+    "tprm-standard-v3.s2",
+    "tprm-standard-v3.s1"
+   ],
+   "latency_ms": 1222.1583329956047
+  },
+  "paraphrase-09": {
+   "ids": [
+    "risk-acceptance.s2",
+    "risk-acceptance.s1"
+   ],
+   "latency_ms": 938.2747079944238
+  },
+  "paraphrase-11": {
+   "ids": [
+    "risk-acceptance.s4",
+    "risk-acceptance.s1"
+   ],
+   "latency_ms": 930.079708006815
+  },
+  "paraphrase-12": {
+   "ids": [
+    "remediation-standard.s4",
+    "tprm-standard-v3.s3"
+   ],
+   "latency_ms": 930.28158400557
+  },
+  "paraphrase-14": {
+   "ids": [
+    "ai-governance-standard.s5",
+    "ai-governance-standard.s2"
+   ],
+   "latency_ms": 1273.5818329965696
+  },
+  "paraphrase-15": {
+   "ids": [
+    "ai-governance-standard.s6",
+    "ai-governance-standard.s2"
+   ],
+   "latency_ms": 1010.5674160004128
+  },
+  "paraphrase-18": {
+   "ids": [],
+   "latency_ms": 762.9992079891963
+  },
+  "paraphrase-19": {
+   "ids": [
+    "acme-security-overview.s4"
+   ],
+   "latency_ms": 866.2832080008229
+  },
+  "unanswerable-00": {
+   "ids": [],
+   "latency_ms": 851.0248329985188
+  },
+  "unanswerable-01": {
+   "ids": [],
+   "latency_ms": 829.2030830052681
+  },
+  "unanswerable-03": {
+   "ids": [],
+   "latency_ms": 689.8793750006007
+  },
+  "unanswerable-04": {
+   "ids": [],
+   "latency_ms": 850.3730000084033
+  },
+  "unanswerable-05": {
+   "ids": [],
+   "latency_ms": 750.1949590077857
+  },
+  "unanswerable-06": {
+   "ids": [],
+   "latency_ms": 676.6545840073377
+  },
+  "unanswerable-09": {
+   "ids": [],
+   "latency_ms": 709.5257920009317
+  }
+ }
+}

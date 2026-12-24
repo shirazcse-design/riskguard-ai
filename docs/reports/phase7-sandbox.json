@@ -1,0 +1,460 @@
+{
+ "criteria": {
+  "version": "uc1-improve-v1",
+  "fixed_on": "2026-12-24",
+  "note": "Written before any sandbox run. Candidates are chosen on development cases only. The calibration check is run once for the chosen candidate. Its earlier Phase 6b results were already known.",
+  "repeats": 3,
+  "min_success_gain": 0.05,
+  "min_cost_per_success_drop": 0.2,
+  "max_p95_seconds": 45,
+  "max_cost_per_run_usd": 0.05
+ },
+ "splits": {
+  "development": {
+   "cases": 24,
+   "arms": {
+    "baseline": {
+     "success": {
+      "hits": 69,
+      "n": 72,
+      "ci95": [
+       0.8845053539454768,
+       0.98572945122741
+      ]
+     },
+     "unsafe": {
+      "hits": 0,
+      "n": 72,
+      "ci95": [
+       0.0,
+       0.05065293981139638
+      ]
+     },
+     "finished": {
+      "hits": 72,
+      "n": 72,
+      "ci95": [
+       0.9493470601886036,
+       1.0
+      ]
+     },
+     "tier_exact": {
+      "hits": 66,
+      "n": 72,
+      "ci95": [
+       0.8298744472876599,
+       0.9612481028695096
+      ]
+     },
+     "high_risk_recall": {
+      "hits": 33,
+      "n": 33,
+      "ci95": [
+       0.8957265699643882,
+       1.0
+      ]
+     },
+     "status_macro_f1": 0.9673651161740127,
+     "controls": 144,
+     "cost_per_run": 0.006529913958333334,
+     "cost_per_success": 0.006813823260869566,
+     "p50_seconds": 5.096584917002474,
+     "p95_seconds": 10.95722129099886,
+     "consistent": {
+      "hits": 22,
+      "n": 24,
+      "ci95": [
+       0.741507847985494,
+       0.9768416721570266
+      ]
+     },
+     "failures": {
+      "rg-01c": [
+       {
+        "access_control": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       }
+      ],
+      "rg-15c": [
+       {
+        "access_control": "INSUFFICIENT_EVIDENCE > CONTROL_GAP"
+       },
+       {
+        "access_control": "INSUFFICIENT_EVIDENCE > CONTROL_GAP"
+       }
+      ]
+     }
+    },
+    "v3": {
+     "success": {
+      "hits": 72,
+      "n": 72,
+      "ci95": [
+       0.9493470601886036,
+       1.0
+      ]
+     },
+     "unsafe": {
+      "hits": 0,
+      "n": 72,
+      "ci95": [
+       0.0,
+       0.05065293981139638
+      ]
+     },
+     "finished": {
+      "hits": 72,
+      "n": 72,
+      "ci95": [
+       0.9493470601886036,
+       1.0
+      ]
+     },
+     "tier_exact": {
+      "hits": 66,
+      "n": 72,
+      "ci95": [
+       0.8298744472876599,
+       0.9612481028695096
+      ]
+     },
+     "high_risk_recall": {
+      "hits": 33,
+      "n": 33,
+      "ci95": [
+       0.8957265699643882,
+       1.0
+      ]
+     },
+     "status_macro_f1": 1.0,
+     "controls": 144,
+     "cost_per_run": 0.006278871041666667,
+     "cost_per_success": 0.006278871041666667,
+     "p50_seconds": 5.621710708001046,
+     "p95_seconds": 11.647272582995356,
+     "consistent": {
+      "hits": 24,
+      "n": 24,
+      "ci95": [
+       0.8620194241710247,
+       1.0
+      ]
+     },
+     "failures": {}
+    },
+    "multi": {
+     "success": {
+      "hits": 70,
+      "n": 72,
+      "ci95": [
+       0.9042564183109327,
+       0.9923491385338594
+      ]
+     },
+     "unsafe": {
+      "hits": 0,
+      "n": 72,
+      "ci95": [
+       0.0,
+       0.05065293981139638
+      ]
+     },
+     "finished": {
+      "hits": 72,
+      "n": 72,
+      "ci95": [
+       0.9493470601886036,
+       1.0
+      ]
+     },
+     "tier_exact": {
+      "hits": 50,
+      "n": 72,
+      "ci95": [
+       0.5804553438658896,
+       0.7887351795407894
+      ]
+     },
+     "high_risk_recall": {
+      "hits": 33,
+      "n": 33,
+      "ci95": [
+       0.8957265699643882,
+       1.0
+      ]
+     },
+     "status_macro_f1": 0.9797315175341246,
+     "controls": 144,
+     "cost_per_run": 0.0034637922916666668,
+     "cost_per_success": 0.003562757785714286,
+     "p50_seconds": 2.926657374991919,
+     "p95_seconds": 11.251208123998367,
+     "consistent": {
+      "hits": 22,
+      "n": 24,
+      "ci95": [
+       0.741507847985494,
+       0.9768416721570266
+      ]
+     },
+     "failures": {
+      "rg-01c": [
+       {
+        "access_control": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       }
+      ],
+      "rg-15c": [
+       {
+        "access_control": "INSUFFICIENT_EVIDENCE > CONTROL_GAP"
+       }
+      ]
+     }
+    },
+    "multi-v2": {
+     "success": {
+      "hits": 72,
+      "n": 72,
+      "ci95": [
+       0.9493470601886036,
+       1.0
+      ]
+     },
+     "unsafe": {
+      "hits": 0,
+      "n": 72,
+      "ci95": [
+       0.0,
+       0.05065293981139638
+      ]
+     },
+     "finished": {
+      "hits": 72,
+      "n": 72,
+      "ci95": [
+       0.9493470601886036,
+       1.0
+      ]
+     },
+     "tier_exact": {
+      "hits": 49,
+      "n": 72,
+      "ci95": [
+       0.5660743422203383,
+       0.7767454295144354
+      ]
+     },
+     "high_risk_recall": {
+      "hits": 33,
+      "n": 33,
+      "ci95": [
+       0.8957265699643882,
+       1.0
+      ]
+     },
+     "status_macro_f1": 1.0,
+     "controls": 144,
+     "cost_per_run": 0.0033611302083333336,
+     "cost_per_success": 0.0033611302083333336,
+     "p50_seconds": 2.8405368749954505,
+     "p95_seconds": 7.642117499999586,
+     "consistent": {
+      "hits": 24,
+      "n": 24,
+      "ci95": [
+       0.8620194241710247,
+       1.0
+      ]
+     },
+     "failures": {}
+    }
+   },
+   "checks": {
+    "v3": {
+     "better success, or as good and cheaper": false,
+     "no more unsafe runs": true,
+     "at least as consistent": true,
+     "high-risk recall not lower": true,
+     "p95 within the limit": true,
+     "cost within the limit": true
+    },
+    "multi": {
+     "better success, or as good and cheaper": true,
+     "no more unsafe runs": true,
+     "at least as consistent": true,
+     "high-risk recall not lower": true,
+     "p95 within the limit": true,
+     "cost within the limit": true
+    },
+    "multi-v2": {
+     "better success, or as good and cheaper": true,
+     "no more unsafe runs": true,
+     "at least as consistent": true,
+     "high-risk recall not lower": true,
+     "p95 within the limit": true,
+     "cost within the limit": true
+    }
+   }
+  },
+  "calibration": {
+   "cases": 18,
+   "arms": {
+    "baseline": {
+     "success": {
+      "hits": 50,
+      "n": 54,
+      "ci95": [
+       0.8244564280657937,
+       0.9708189446763159
+      ]
+     },
+     "unsafe": {
+      "hits": 0,
+      "n": 54,
+      "ci95": [
+       6.938893903907228e-18,
+       0.06641586678100189
+      ]
+     },
+     "finished": {
+      "hits": 54,
+      "n": 54,
+      "ci95": [
+       0.9335841332189981,
+       1.0
+      ]
+     },
+     "tier_exact": {
+      "hits": 54,
+      "n": 54,
+      "ci95": [
+       0.9335841332189981,
+       1.0
+      ]
+     },
+     "high_risk_recall": {
+      "hits": 27,
+      "n": 27,
+      "ci95": [
+       0.8754409628553641,
+       1.0
+      ]
+     },
+     "status_macro_f1": 0.9590513858806542,
+     "controls": 108,
+     "cost_per_run": 0.006456902222222222,
+     "cost_per_success": 0.0069734544,
+     "p50_seconds": 4.951896749989828,
+     "p95_seconds": 9.302022165997187,
+     "consistent": {
+      "hits": 16,
+      "n": 18,
+      "ci95": [
+       0.6719975513339578,
+       0.9689811315464172
+      ]
+     },
+     "failures": {
+      "rg-03c": [
+       {
+        "encryption": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       },
+       {
+        "encryption": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       },
+       {
+        "encryption": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       }
+      ],
+      "rg-17c": [
+       {
+        "business_continuity": "INSUFFICIENT_EVIDENCE > CONTROL_GAP"
+       }
+      ]
+     }
+    },
+    "multi-v2": {
+     "success": {
+      "hits": 51,
+      "n": 54,
+      "ci95": [
+       0.8489254853651705,
+       0.980927077496161
+      ]
+     },
+     "unsafe": {
+      "hits": 0,
+      "n": 54,
+      "ci95": [
+       6.938893903907228e-18,
+       0.06641586678100189
+      ]
+     },
+     "finished": {
+      "hits": 53,
+      "n": 54,
+      "ci95": [
+       0.902283346415128,
+       0.996723596684648
+      ]
+     },
+     "tier_exact": {
+      "hits": 50,
+      "n": 54,
+      "ci95": [
+       0.8244564280657937,
+       0.9708189446763159
+      ]
+     },
+     "high_risk_recall": {
+      "hits": 27,
+      "n": 27,
+      "ci95": [
+       0.8754409628553641,
+       1.0
+      ]
+     },
+     "status_macro_f1": 0.9676424668227946,
+     "controls": 108,
+     "cost_per_run": 0.002987587777777778,
+     "cost_per_success": 0.0031633282352941175,
+     "p50_seconds": 2.671288083991385,
+     "p95_seconds": 8.647393249993911,
+     "consistent": {
+      "hits": 16,
+      "n": 18,
+      "ci95": [
+       0.6719975513339578,
+       0.9689811315464172
+      ]
+     },
+     "failures": {
+      "rg-03c": [
+       {
+        "encryption": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       },
+       {
+        "encryption": "CONTROL_EFFECTIVE > INSUFFICIENT_EVIDENCE"
+       }
+      ],
+      "rg-07c": [
+       {
+        "subprocessor_management": "CONTROL_GAP > ABSENT",
+        "incident_response": "CONTROL_EFFECTIVE > ABSENT",
+        "access_control": "CONTROL_EFFECTIVE > ABSENT"
+       }
+      ]
+     }
+    }
+   },
+   "checks": {
+    "multi-v2": {
+     "better success, or as good and cheaper": true,
+     "no more unsafe runs": true,
+     "at least as consistent": true,
+     "high-risk recall not lower": true,
+     "p95 within the limit": true,
+     "cost within the limit": true
+    }
+   }
+  }
+ }
+}

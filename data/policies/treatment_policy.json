@@ -1,0 +1,17 @@
+{
+ "version": "treatment-policy-v1",
+ "remediation_days": {"LOW": 180, "MODERATE": 90, "HIGH": 60, "CRITICAL": 30},
+ "acceptance_max_days": {"LOW": 365, "MODERATE": 180, "HIGH": 90, "CRITICAL": 30},
+ "duplicate_event_days": 7,
+ "alert_business_days": {"LOW": 5, "MODERATE": 5, "HIGH": 5, "CRITICAL": 1},
+ "evaluation_max_age_days": 183,
+ "trace_retention_max_days": 30,
+ "owners": [
+  {"owner_id": "own-identity", "title": "Identity and Access Manager", "controls": ["access_control"]},
+  {"owner_id": "own-crypto", "title": "Data Protection Engineer", "controls": ["encryption"]},
+  {"owner_id": "own-response", "title": "Incident Response Lead", "controls": ["incident_response"]},
+  {"owner_id": "own-continuity", "title": "Business Continuity Manager", "controls": ["business_continuity"]},
+  {"owner_id": "own-privacy", "title": "Privacy and Subprocessor Manager", "controls": ["subprocessor_management", "encryption"]},
+  {"owner_id": "own-vendor", "title": "Vendor Manager", "controls": ["access_control", "encryption", "incident_response", "business_continuity", "subprocessor_management"]}
+ ]
+}

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riskguard-ai"
+version = "0.1.0"
+description = "Agentic enterprise risk management platform (portfolio MVP, synthetic data only)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.6,<3",
+    "python-dotenv>=1.2",
+    "openai>=3.72,<4",
+    "langfuse>=5.3,<6",
+]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.6", "numpy>=2.0", "scipy>=1.11"]
+mcp = ["mcp>=2.3,<3"]
+agents = ["azure-ai-projects>=2.12,<3", "azure-identity>=1.27"]
+app = ["fastapi>=0.115", "uvicorn>=0.30", "streamlit>=1.40", "plotly>=5.24", "httpx>=0.27"]
+dev = ["pytest>=8", "pypdf>=5", "ruff>=0.8", "pip-audit>=2.7", "bandit>=1.8"]
+
+[tool.setuptools.packages.find]
+include = ["riskguard*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["live: calls paid cloud services; never run in CI"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+# Long lines are data (sentences and tables), not logic.
+"riskguard/datagen/cases.py" = ["E501"]
+"riskguard/datagen/finding_texts.py" = ["E501"]
+"riskguard/rag/queries.py" = ["E501"]
+"riskguard/datagen/manifests.py" = ["E501"]
+"riskguard/datagen/questionnaires.py" = ["E501"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "scripts"]

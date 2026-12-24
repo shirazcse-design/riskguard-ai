@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-23",
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "status": "UNVERIFIED_FOR_REGION",
+  "note": "small and large: Standard Global list prices from Microsoft's March 2026 announcements. embedding: a deliberately high placeholder, because the underlying model of the deployment is not confirmed. uplift covers regional processing (reported as 10% for GPT-5.4 mini). Confirm in the Foundry portal, then set status to VERIFIED.",
+  "uplift": 1.1,
+  "tiers": {
+    "small": { "input": 0.75, "cached_input": 0.075, "output": 4.5 },
+    "large": { "input": 2.5, "cached_input": 0.25, "output": 15.0 },
+    "embedding": { "input": 0.13, "cached_input": 0.13, "output": 0.0 }
+  }
+}

@@ -1,0 +1,55 @@
+{
+ "dataset_version": "synthetic-v2",
+ "anomaly_model": "anomaly-v1",
+ "anomalies": {
+  "development": {
+   "fixed threshold": {
+    "k": 27,
+    "hits_at_k": 18,
+    "flagged": 37,
+    "true_alerts": 21,
+    "false_alerts": 16,
+    "weeks": 486
+   },
+   "isolation forest": {
+    "k": 27,
+    "hits_at_k": 23,
+    "flagged": 20,
+    "true_alerts": 19,
+    "false_alerts": 1,
+    "weeks": 486
+   }
+  },
+  "calibration": {
+   "fixed threshold": {
+    "k": 17,
+    "hits_at_k": 6,
+    "flagged": 16,
+    "true_alerts": 6,
+    "false_alerts": 10,
+    "weeks": 306
+   },
+   "isolation forest": {
+    "k": 17,
+    "hits_at_k": 10,
+    "flagged": 5,
+    "true_alerts": 4,
+    "false_alerts": 1,
+    "weeks": 306
+   }
+  }
+ },
+ "duplicates": {
+  "reports": 18,
+  "expected_events": 12,
+  "found_events": 12
+ },
+ "agent_scenarios": {
+  "correct": 15,
+  "n": 15
+ },
+ "recorded_answers": {
+  "correct": 10,
+  "n": 10
+ }
+}

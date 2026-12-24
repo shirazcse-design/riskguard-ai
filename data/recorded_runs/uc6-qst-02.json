@@ -1,0 +1,60 @@
+{
+ "agent": "riskguard-uc6-questionnaire-assistant",
+ "agent_version": "1",
+ "model": "gpt-5.4-mini",
+ "recorded_on": "2026-12-23",
+ "turns": [
+  {
+   "text": null,
+   "tool_calls": [
+    {
+     "call_id": "call_W3l5E3T3qOJ9dDFOJRuBZoZp",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"administrator strong authentication rights reviewed\",\"top_k\":5}"
+    },
+    {
+     "call_id": "call_KBLtMBvDJKLqNE6JgdaoEfTc",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"incident notification within hours\",\"top_k\":5}"
+    },
+    {
+     "call_id": "call_NfQTj3xJxzRJ3BsWThWx4vwH",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"subprocessor notice before added\",\"top_k\":5}"
+    },
+    {
+     "call_id": "call_sDgw7L0v4WZwcrAW8AfNA13k",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"SOC 2 Type II report\",\"top_k\":5}"
+    },
+    {
+     "call_id": "call_JNQpxbha5EzuBMdMmc5WxF3Y",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"background checks employees\",\"top_k\":5}"
+    }
+   ],
+   "output_items": [],
+   "usage": {
+    "input_tokens": 739,
+    "cached_tokens": 0,
+    "output_tokens": 157
+   },
+   "latency_ms": 1865.0587080046535,
+   "cost_usd": 0.001386825,
+   "truncated": false
+  },
+  {
+   "text": "{\"answers\":[{\"question_id\":\"qst-02.q1\",\"status\":\"ANSWERED\",\"answer\":\"Yes. Acme staff sign in with single sign-on and a hardware security key, and administrator rights are reviewed every quarter.\",\"citations\":[{\"source_id\":\"acme-security-overview.s1\",\"quote\":\"Acme staff sign in with single sign-on and a hardware security key. Administrator rights are reviewed every quarter. Access is removed on an employee's last day.\"}],\"follow_up_question\":\"\"},{\"question_id\":\"qst-02.q2\",\"status\":\"ANSWERED\",\"answer\":\"No. Acme says customers are told about a confirmed incident that affects their data within 48 hours.\",\"citations\":[{\"source_id\":\"acme-security-overview.s3\",\"quote\":\"Customers are told about a confirmed incident that affects their data within 48 hours.\"}],\"follow_up_question\":\"\"},{\"question_id\":\"qst-02.q3\",\"status\":\"ANSWERED\",\"answer\":\"Acme gives customers 30 days' notice before adding a new subprocessor.\",\"citations\":[{\"source_id\":\"acme-security-overview.s5\",\"quote\":\"Acme publishes its list of subprocessors and gives customers 30 days' notice before adding one. Customers may object during that period.\"}],\"follow_up_question\":\"\"},{\"question_id\":\"qst-02.q4\",\"status\":\"NEEDS_INPUT\",\"answer\":\"\",\"citations\":[],\"follow_up_question\":\"Please have the Legal or Compliance team confirm whether Acme holds a SOC 2 Type II report.\"},{\"question_id\":\"qst-02.q5\",\"status\":\"NEEDS_INPUT\",\"answer\":\"\",\"citations\":[],\"follow_up_question\":\"Please have the People Operations or Security team confirm whether Acme carries out background checks on all employees.\"}]}",
+   "tool_calls": [],
+   "output_items": [],
+   "usage": {
+    "input_tokens": 2892,
+    "cached_tokens": 0,
+    "output_tokens": 460
+   },
+   "latency_ms": 2424.9755420023575,
+   "cost_usd": 0.0046629,
+   "truncated": false
+  }
+ ]
+}

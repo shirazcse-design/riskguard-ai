@@ -1,0 +1,72 @@
+{
+ "rgexp-uc1-basic-large": {
+  "name": "rgexp-uc1-basic-large",
+  "version": "1",
+  "model": "rg-large-model",
+  "prompt_version": "uc1_basic.v1",
+  "definition_sha256": "e54b5c6c1c1f8c42fb02bc3976c67a8e008d6eebd758b30d5eb6f232be2affa3"
+ },
+ "rgexp-uc1-basic-small": {
+  "name": "rgexp-uc1-basic-small",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_basic.v1",
+  "definition_sha256": "6b81dba530e0fad75b325475e9c5b5151ec6e529971d8a8ff9ca7163cbd27e95"
+ },
+ "rgexp-uc1-full-large": {
+  "name": "rgexp-uc1-full-large",
+  "version": "1",
+  "model": "rg-large-model",
+  "prompt_version": "uc1_assess.v2",
+  "definition_sha256": "968d47d3bbc84cbec1ca436e7c95bf0f72bb3cd6ec9677147f79cf567cd3ea11"
+ },
+ "rgexp-uc1-lead": {
+  "name": "rgexp-uc1-lead",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_lead.v1",
+  "definition_sha256": "8c851ab9c584389edc6b749bae45ac0126688e23566dc9633231beaa0c71c409"
+ },
+ "rgexp-uc1-specialist": {
+  "name": "rgexp-uc1-specialist",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_specialist.v1",
+  "definition_sha256": "655f03b6baefcaab89d871aba6da4f823b1f8ebaa096fe364d14dce9b6b2a1c6"
+ },
+ "rgexp-uc1-specialist-v2": {
+  "name": "rgexp-uc1-specialist-v2",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_specialist.v2",
+  "definition_sha256": "6411dc865bd7ee36e7717aa045d7ba703f00326ddee62749dd7465ea2b35a7d2"
+ },
+ "rgexp-uc1-v3": {
+  "name": "rgexp-uc1-v3",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_assess.v3",
+  "definition_sha256": "1d26f1572a3d6eb60c86840b635b4e1b18df1b1e3061d0ac1e3d819abaf3029c"
+ },
+ "riskguard-uc1-vendor-assessor": {
+  "name": "riskguard-uc1-vendor-assessor",
+  "version": "2",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc1_assess.v2",
+  "definition_sha256": "e540c055fe0bed5817d8562f532d078646d89fe4fdf21fb13f8770d4d4c6f902"
+ },
+ "riskguard-uc5-remediation-planner": {
+  "name": "riskguard-uc5-remediation-planner",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc5_plan.v1",
+  "definition_sha256": "d395ebf4a3c55daf5018a7aa091dc6f32ae3f3ef6976d00fb5988022a84b58af"
+ },
+ "riskguard-uc6-questionnaire-assistant": {
+  "name": "riskguard-uc6-questionnaire-assistant",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc6_answer.v1",
+  "definition_sha256": "b84bf0c9efde9711fc18d33b72560dc19331f0cfdd83f6b87f623897135f9766"
+ }
+}
