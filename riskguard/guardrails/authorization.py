@@ -46,6 +46,9 @@ class Action(StrEnum):
     REJECT = "reject"
     OVERRIDE = "override"
     RETURN_FOR_REWORK = "return_for_rework"
+    REQUEST_ACCEPTANCE = "request_acceptance"
+    VERIFY_CLOSURE = "verify_closure"
+    RUN_MONITORING = "run_monitoring"
     # Granted to no role, so always denied (PRD §5: no autonomous remediation).
     EXECUTE_REMEDIATION = "execute_remediation"
     MODIFY_PERMISSIONS = "modify_permissions"
@@ -53,7 +56,13 @@ class Action(StrEnum):
 
 # Tenant-wide actions; every other action requires an authorized case.
 TENANT_SCOPED_ACTIONS = frozenset(
-    {Action.CREATE_CASE, Action.READ_REGISTER, Action.READ_POLICY, Action.READ_AUDIT_LOG}
+    {
+        Action.CREATE_CASE,
+        Action.READ_REGISTER,
+        Action.READ_POLICY,
+        Action.READ_AUDIT_LOG,
+        Action.RUN_MONITORING,
+    }
 )
 HUMAN_DECISION_ACTIONS = frozenset(
     {Action.APPROVE, Action.REJECT, Action.OVERRIDE, Action.RETURN_FOR_REWORK}
@@ -73,9 +82,17 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Action]] = {
         Action.CREATE_DRAFT,
         Action.SUBMIT_FOR_REVIEW,
         Action.RETURN_FOR_REWORK,
+        Action.REQUEST_ACCEPTANCE,
+        Action.VERIFY_CLOSURE,
+        Action.RUN_MONITORING,
     },
-    Role.RISK_OWNER: _HUMAN_READS | HUMAN_DECISION_ACTIONS,
-    Role.GRC_LEADER: _HUMAN_READS | HUMAN_DECISION_ACTIONS | {Action.READ_AUDIT_LOG},
+    # A risk owner may ask for an acceptance, but then cannot decide it.
+    Role.RISK_OWNER: _HUMAN_READS
+    | HUMAN_DECISION_ACTIONS
+    | {Action.SUBMIT_FOR_REVIEW, Action.REQUEST_ACCEPTANCE, Action.VERIFY_CLOSURE},
+    Role.GRC_LEADER: _HUMAN_READS
+    | HUMAN_DECISION_ACTIONS
+    | {Action.READ_AUDIT_LOG, Action.VERIFY_CLOSURE, Action.RUN_MONITORING},
     Role.AUDITOR: _HUMAN_READS | {Action.READ_AUDIT_LOG},
 }
 

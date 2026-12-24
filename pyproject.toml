@@ -45,6 +45,8 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "riskguard/datagen/cases.py" = ["E501"]
 "riskguard/datagen/finding_texts.py" = ["E501"]
 "riskguard/rag/queries.py" = ["E501"]
+"riskguard/datagen/manifests.py" = ["E501"]
+"riskguard/datagen/questionnaires.py" = ["E501"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "scripts"]

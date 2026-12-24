@@ -36,6 +36,9 @@ CREATE TABLE IF NOT EXISTS approvals (
   PRIMARY KEY (tenant_id, subject_id));
 CREATE TABLE IF NOT EXISTS runs (
   run_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, case_id TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS items (
+  tenant_id TEXT NOT NULL, kind TEXT NOT NULL, item_id TEXT NOT NULL, scope_id TEXT NOT NULL,
+  body TEXT NOT NULL, PRIMARY KEY (tenant_id, kind, item_id));
 CREATE TABLE IF NOT EXISTS audit (sequence INTEGER PRIMARY KEY, body TEXT NOT NULL);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
   BEGIN SELECT RAISE(ABORT, 'the audit log is append-only'); END;
@@ -172,6 +175,40 @@ class Store:
             ).fetchall()
         return [row[0] for row in rows]
 
+    # --- other use-case records: plans, acceptances, questionnaires, alerts, agents ---
+
+    def save_item(self, tenant_id: str, kind: str, item_id: str, scope_id: str, body: str) -> None:
+        with self.transaction() as db:
+            db.execute(
+                "INSERT OR REPLACE INTO items VALUES (?, ?, ?, ?, ?)",
+                (tenant_id, kind, item_id, scope_id, body),
+            )
+
+    def get_item(self, tenant_id: str, kind: str, item_id: str) -> str | None:
+        return self._one(
+            "SELECT body FROM items WHERE tenant_id = ? AND kind = ? AND item_id = ?",
+            tenant_id, kind, item_id,
+        )  # fmt: skip
+
+    def list_items(self, tenant_id: str, kind: str, scope_id: str | None = None) -> list[str]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT body FROM items WHERE tenant_id = ? AND kind = ?"
+                " AND (? IS NULL OR scope_id = ?) ORDER BY rowid",
+                (tenant_id, kind, scope_id, scope_id),
+            ).fetchall()
+        return [row[0] for row in rows]
+
+    def scope_ids(self, tenant_id: str) -> frozenset[str]:
+        """Everything a tenant's reviewers may open: its cases and its other records."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT case_id FROM cases WHERE tenant_id = ?"
+                " UNION SELECT scope_id FROM items WHERE tenant_id = ?",
+                (tenant_id, tenant_id),
+            ).fetchall()
+        return frozenset(row[0] for row in rows)
+
     # --- approvals ---
 
     def get_approval(self, tenant_id: str, subject_id: str) -> ApprovalRecord | None:
@@ -226,10 +263,19 @@ class SqliteAuditLog(AuditLog):
 
 
 def seed_demo(store: Store) -> Store:
-    """Load open golden cases without their labels, plus the decoy tenant's case."""
+    """Load the open synthetic records, without labels, and the decoy tenant's case."""
     from riskguard.datagen.build import load, load_cases
+    from riskguard.schemas.evaluation import DatasetSplit
 
     for file in [*(b.case_file() for b in load_cases()), *load("decoy_cases")]:
         if store.get_case(file.case.tenant_id, file.case.case_id) is None:
             store.add_case(file)
+    for x in load("agent_manifests"):
+        m = x.manifest
+        store.save_item(m.tenant_id, "manifest", m.agent_id, m.agent_id, m.model_dump_json())
+    for x in load("questionnaires"):
+        q = x.questionnaire
+        if x.split is not DatasetSplit.LOCKED_TEST:
+            ident = q.questionnaire_id
+            store.save_item(q.tenant_id, "questionnaire", ident, ident, q.model_dump_json())
     return store

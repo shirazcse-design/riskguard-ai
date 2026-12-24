@@ -5,5 +5,19 @@
   "model": "gpt-5.4-mini",
   "prompt_version": "uc1_assess.v2",
   "definition_sha256": "e540c055fe0bed5817d8562f532d078646d89fe4fdf21fb13f8770d4d4c6f902"
+ },
+ "riskguard-uc5-remediation-planner": {
+  "name": "riskguard-uc5-remediation-planner",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc5_plan.v1",
+  "definition_sha256": "d395ebf4a3c55daf5018a7aa091dc6f32ae3f3ef6976d00fb5988022a84b58af"
+ },
+ "riskguard-uc6-questionnaire-assistant": {
+  "name": "riskguard-uc6-questionnaire-assistant",
+  "version": "1",
+  "model": "gpt-5.4-mini",
+  "prompt_version": "uc6_answer.v1",
+  "definition_sha256": "b84bf0c9efde9711fc18d33b72560dc19331f0cfdd83f6b87f623897135f9766"
  }
 }

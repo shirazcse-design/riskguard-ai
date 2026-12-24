@@ -6,7 +6,7 @@
 | 2 | Synthetic data, rules, ML, UC2 scoring | Done |
 | 3 | RAG and MCP tools | Built; NIST source awaiting owner confirmation |
 | 4 | UC1 assessment end to end, approval core, app shell | Built; first human decision on a live run is the owner's |
-| 5 | UC3–UC7 and dashboard pages | Not started |
+| 5 | UC3–UC7 and dashboard pages | Built; UC4 shows NIST text once the owner confirms the source |
 | 6 | Trace labeling, judges, experiments, adversarial suite | Not started |
 | 7 | One improvement cycle, locked test, container, demo | Not started |
 
@@ -26,9 +26,10 @@ UC1 and UC2 get full evaluation depth. UC3–UC7 each get one working workflow w
 | Use case | Foundry agent | Status |
 |---|---|---|
 | UC1 | `riskguard-uc1-vendor-assessor` | Published; see `data/agents/published.json` |
-| UC3–UC7 | One per use case that needs an agent | Added when the use case is built |
+| UC5 | `riskguard-uc5-remediation-planner` | Published |
+| UC6 | `riskguard-uc6-questionnaire-assistant` | Published |
 
-UC2 is rules and ML, so it has no agent.
+The others have no agent on purpose. UC2 is rules and ML. UC3 uses rules for triggers and a model only to flag unusual weeks. UC4 checks facts in a manifest. UC7 is a human decision, and PRD §5 rules out autonomous risk acceptance.
 
 ## Locked test exposure log
 - 2026-12-23: during Phase 2, UC2 rules and ML output for one locked case (`rg-05b`) was displayed, and early checks compared rules with all 60 labels. Nothing was tuned from it and no agent has run on these cases. Since then `load_cases()` excludes the locked split unless asked. The release report must repeat this note.
@@ -42,6 +43,10 @@ UC2 is rules and ML, so it has no agent.
 - UC4, UC5 and UC6 acceptance criteria are proposals approved with the plan, not PRD text.
 - Policy documents list more control requirements than `risk_policy.json` scores (two per control). The document now says so; decide whether to score more of them.
 - UC1 agent v2 is overcautious on a clean vendor written as prose: on `rg-01c` it answered `INSUFFICIENT_EVIDENCE` in 2 of 3 repeat runs on 2026-12-23 (expected `CONTROL_EFFECTIVE`). Candidate for the Phase 7 improvement cycle; do not tune it before Phase 6 measures it.
+- The UC4 tier scale and the UC5 owner directory are proposals in `usecases/agent_governance/service.py` and `data/policies/treatment_policy.json`.
+- UC4 rates RiskGuard's own agents High, because held-out evaluation and Langfuse retention are not evidenced yet. Phases 6 and 7 should close both.
+- UC3 runs on demand or from a scheduler with `python -m riskguard.usecases.monitoring.service`; no schedule is set up. Closure evidence in the app is synthetic samples.
+- UC5 and UC6 were first tested on two development scenarios each. That is a smoke test, not a quality measure.
 - Persona sign-in is for local demos: anyone on this computer can pick any role.
 - The injection warning is a pattern match and misses unfamiliar wording. It is a reviewer hint only.
 - 30-day trace retention must be set in the Langfuse project; the code does not enforce it.

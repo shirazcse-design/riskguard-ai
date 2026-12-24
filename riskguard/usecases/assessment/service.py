@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import argparse
 import re
-import threading
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
 from riskguard.agents.specs import UC1_ASSESSOR
 from riskguard.config import REPO_ROOT
+from riskguard.harness.agent_run import PAID_RUN_LOCK, AlreadyInReview
 from riskguard.harness.recording import RecordingModel
 from riskguard.harness.runner import HARNESS_VERSION, LoopResult, run_agent
 from riskguard.mcp.server import agent_context
@@ -29,7 +29,7 @@ from riskguard.rules.policy import default_policy
 from riskguard.rules.scoring import score_vendor
 from riskguard.schemas.agent_state import RunBudget, StopReason
 from riskguard.schemas.common import Identifier, StrictModel
-from riskguard.schemas.review import ReviewState
+from riskguard.schemas.review import ReviewState, SubjectType
 from riskguard.schemas.risk import (
     CaseFile,
     Citation,
@@ -77,10 +77,6 @@ class AssessmentResult(StrictModel):
     trace_id: str | None = None
     mode: Literal["live", "replay", "scripted"] = "scripted"
     requested_by: Identifier | None = None  # the person who started the run
-
-
-class AlreadyInReview(ValueError):
-    """A person must decide the waiting draft before the case is assessed again."""
 
 
 def _normal(text: str) -> str:
@@ -192,7 +188,10 @@ def assess_vendor(
     if file is None:
         raise LookupError("the case was not found for this tenant")
     waiting = session.store.list_approvals(file.case.tenant_id, file.case.case_id)
-    if any(a.state is ReviewState.PENDING_REVIEW for a in waiting):
+    if any(
+        a.state is ReviewState.PENDING_REVIEW and a.subject_type is SubjectType.RISK_ASSESSMENT
+        for a in waiting
+    ):
         raise AlreadyInReview("this case already has a draft waiting for review")
     spec, run_id = UC1_ASSESSOR, f"run-{uuid4().hex[:12]}"
     versions = {
@@ -354,12 +353,11 @@ class LiveAssessor:
         settings = get_settings()
         self.tracer = LangfuseTracer.from_settings(settings)
         self._agent = FoundryAgent.from_settings(settings, UC1_ASSESSOR)
-        self._lock = threading.Lock()
 
     def __call__(
         self, case_id: str, store: Store, requested_by: str | None = None, *, record: bool = False
     ) -> AssessmentResult:
-        with self._lock:
+        with PAID_RUN_LOCK:
             session = live_session(case_id, store, self.tracer)
             model = RecordingModel(self._agent)
             version = self._agent.entry.version

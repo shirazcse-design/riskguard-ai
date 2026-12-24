@@ -2,7 +2,19 @@
 
 An agentic enterprise risk management platform: vendor risk assessment, scoring, monitoring, AI agent governance, remediation planning, security questionnaires and risk acceptance. It is an AI Product Manager portfolio project that uses synthetic data only.
 
-**Status: early build.** Risk scoring (UC2) and the vendor assessment agent (UC1) work end to end, with a dashboard, human review and an audit trail. The other use cases are not built yet. The agent is published in Microsoft Foundry and monitored in Langfuse. Baselines on synthetic data are in [docs/reports](docs/reports). See [docs/roadmap.md](docs/roadmap.md).
+**Status: all seven use cases work end to end; evaluation is still to come.** Three agents are published in Microsoft Foundry and monitored in Langfuse. Baselines on synthetic data are in [docs/reports](docs/reports). See [docs/roadmap.md](docs/roadmap.md).
+
+| Use case | Decided by |
+|---|---|
+| UC1 Vendor risk assessment | Rules, then a Foundry agent for evidence the rules cannot read |
+| UC2 Risk scoring | Rules, with an ML tier that can only raise concern |
+| UC3 Monitoring | Rules for events; Isolation Forest flags unusual activity |
+| UC4 AI agent governance | Rules against a versioned standard, including RiskGuard's own agents |
+| UC5 Remediation planning | A Foundry agent drafts; code sets the dates |
+| UC6 Security questionnaires | A Foundry agent answers from approved text or asks a follow-up |
+| UC7 Risk acceptance | People only; code limits the period and ends it on time |
+
+A person makes every final decision.
 
 ## Setup
 ```bash

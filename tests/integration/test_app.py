@@ -115,7 +115,9 @@ def test_only_an_analyst_starts_runs_and_live_runs_need_confirmation(app, rag):
         reply = app.post(f"/cases/{HIGH_CASE}/assess", json={}, headers=as_(app, persona))
         assert reply.status_code == 403
     called = []
-    live = TestClient(create_app(seed_demo(Store()), rag, live=lambda *a: called.append(a)))
+    live = TestClient(
+        create_app(seed_demo(Store()), rag, live={"uc1": lambda *a: called.append(a)})
+    )
     user = as_(live, "risk_analyst-1")
     reply = live.post(f"/cases/{HIGH_CASE}/assess", json={"mode": "live"}, headers=user)
     assert reply.status_code == 422 and called == []

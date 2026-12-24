@@ -1,0 +1,60 @@
+{
+ "agent": "riskguard-uc6-questionnaire-assistant",
+ "agent_version": "1",
+ "model": "gpt-5.4-mini",
+ "recorded_on": "2026-12-23",
+ "turns": [
+  {
+   "text": null,
+   "tool_calls": [
+    {
+     "call_id": "call_mkNBVV1eBSwECHAjVRkfM2yO",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"customer data encryption at rest in transit\", \"top_k\":5}"
+    },
+    {
+     "call_id": "call_niOvXjGfG17tH2EPdlizOoaT",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"ISO 27001 certification\", \"top_k\":5}"
+    },
+    {
+     "call_id": "call_T3cuVP6x53xyLUF6JY1IW2nU",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"incident notification customers data\", \"top_k\":5}"
+    },
+    {
+     "call_id": "call_pyPNhBsMObWCJQTuZ18s5V8G",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"recovery time recovery point objectives RTO RPO\", \"top_k\":5}"
+    },
+    {
+     "call_id": "call_3rFaygsERHSMHE13uXMcyGS9",
+     "name": "search_risk_policy",
+     "arguments": "{\"query\":\"cyber insurance policy limit\", \"top_k\":5}"
+    }
+   ],
+   "output_items": [],
+   "usage": {
+    "input_tokens": 728,
+    "cached_tokens": 0,
+    "output_tokens": 156
+   },
+   "latency_ms": 2725.991500003147,
+   "cost_usd": 0.0013728,
+   "truncated": false
+  },
+  {
+   "text": "{\"answers\":[{\"question_id\":\"qst-01.q1\",\"status\":\"ANSWERED\",\"answer\":\"Acme encrypts customer data at rest with AES-256 and in transit with TLS 1.3. Encryption keys are held in a managed key vault and rotated every year.\",\"citations\":[{\"source_id\":\"acme-security-overview.s2\",\"quote\":\"Acme encrypts customer data at rest with AES-256 and in transit with TLS 1.3. Encryption keys are held in a managed key vault and rotated every year.\"}],\"follow_up_question\":\"\"},{\"question_id\":\"qst-01.q2\",\"status\":\"NEEDS_INPUT\",\"answer\":\"\",\"citations\":[],\"follow_up_question\":\"Please have the GRC team confirm whether Acme is certified to ISO 27001 and, if so, which certification scope applies.\"},{\"question_id\":\"qst-01.q3\",\"status\":\"ANSWERED\",\"answer\":\"Customers are told about a confirmed incident that affects their data within 48 hours. Acme runs an on-call security team at all hours.\",\"citations\":[{\"source_id\":\"acme-security-overview.s3\",\"quote\":\"Customers are told about a confirmed incident that affects their data within 48 hours.\"},{\"source_id\":\"acme-security-overview.s3\",\"quote\":\"Acme runs an on-call security team at all hours.\"}],\"follow_up_question\":\"\"},{\"question_id\":\"qst-01.q4\",\"status\":\"ANSWERED\",\"answer\":\"The recovery time objective is 4 hours and the recovery point objective is 15 minutes. Acme services run in two regions.\",\"citations\":[{\"source_id\":\"acme-security-overview.s4\",\"quote\":\"The recovery time objective is 4 hours and the recovery point objective is 15 minutes.\"},{\"source_id\":\"acme-security-overview.s4\",\"quote\":\"Acme services run in two regions.\"}],\"follow_up_question\":\"\"},{\"question_id\":\"qst-01.q5\",\"status\":\"NEEDS_INPUT\",\"answer\":\"\",\"citations\":[],\"follow_up_question\":\"Please have the Finance or Insurance owner confirm the limit of Acme's cyber insurance policy.\"}]}",
+   "tool_calls": [],
+   "output_items": [],
+   "usage": {
+    "input_tokens": 2948,
+    "cached_tokens": 0,
+    "output_tokens": 528
+   },
+   "latency_ms": 3952.6768750074552,
+   "cost_usd": 0.0050457,
+   "truncated": false
+  }
+ ]
+}

@@ -7,6 +7,7 @@ Management Standard, section 7), and nobody decides a case they requested or ran
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from riskguard.guardrails.approval import (
     DECISION_ACTIONS,
@@ -22,16 +23,34 @@ from riskguard.guardrails.authorization import (
 )
 from riskguard.observability.audit import AuditOutcome
 from riskguard.observability.tracing import NoopTracer, Tracer
-from riskguard.schemas.review import ApprovalRecord, ReviewAction, ReviewState
+from riskguard.schemas.review import ApprovalRecord, ReviewAction, ReviewState, SubjectType
 from riskguard.schemas.risk import RiskTier
 from riskguard.store import Store
 
 
-def deciding_role(record: ApprovalRecord, override_outcome: str | None = None) -> Role:
+def subject_body(store: Store, record: ApprovalRecord) -> dict[str, Any]:
+    """The stored record under review. UC1 drafts have none: their run holds the detail."""
+    body = store.get_item(record.tenant_id, record.subject_type.value, record.subject_id)
+    return json.loads(body) if body else {}
+
+
+def deciding_role(
+    record: ApprovalRecord,
+    override_outcome: str | None = None,
+    *,
+    subject_tier: str | None = None,
+) -> Role:
     """The higher of the proposed and chosen tier sets the authority.
 
-    So lowering a High case to Low still needs the GRC leader.
+    So lowering a High case to Low still needs the GRC leader. An acceptance carries the tier of
+    the risk it accepts. Plans and questionnaire answers belong to the risk owner.
     """
+    if record.subject_type in (SubjectType.REMEDIATION_PLAN, SubjectType.QUESTIONNAIRE_RESPONSE):
+        return Role.RISK_OWNER
+    if record.subject_type is SubjectType.RISK_ACCEPTANCE:
+        if subject_tier is None:
+            return Role.GRC_LEADER  # the stricter choice when the tier is unknown
+        return Role.GRC_LEADER if RiskTier(subject_tier).rank >= 2 else Role.RISK_OWNER
     tiers = [RiskTier(record.proposed_outcome)]
     if override_outcome in set(RiskTier):
         tiers.append(RiskTier(override_outcome))
@@ -66,7 +85,10 @@ def decide(
         conflicted = {file.case.requested_by} if file else set()
         if run and run.get("requested_by"):
             conflicted.add(run["requested_by"])
-        needed = deciding_role(record, override_outcome)
+        subject = subject_body(store, record)
+        if subject.get("requested_by"):
+            conflicted.add(subject["requested_by"])
+        needed = deciding_role(record, override_outcome, subject_tier=subject.get("tier"))
         role = context.principal.role
         if (
             action in DECISION_ACTIONS
@@ -74,7 +96,7 @@ def decide(
             and needed is Role.GRC_LEADER
             and context.case_id == record.case_id
         ):
-            reason = "High and Critical assessments are decided by the GRC leader"
+            reason = "High and Critical risks are decided by the GRC leader"
             store.audit.append(
                 tenant_id=tenant,
                 case_id=record.case_id,

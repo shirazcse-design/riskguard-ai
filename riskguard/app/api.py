@@ -7,16 +7,18 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import Field
 
-from riskguard.app.auth import PERSONAS, TENANT, Sessions
+from riskguard.app.auth import PERSONAS, Sessions
+from riskguard.app.scope import CaseScopeRequest, new_case_from, signed_in
+from riskguard.app.usecase_routes import RunRequest, add_routes
 from riskguard.config import Settings
 from riskguard.guardrails.approval import IllegalTransitionError, ReviewInputError
 from riskguard.guardrails.authorization import (
@@ -34,45 +36,23 @@ from riskguard.observability.tracing import NoopTracer, Tracer
 from riskguard.rag.retrieval import RagService
 from riskguard.schemas.common import Identifier, StrictModel
 from riskguard.schemas.review import ReviewAction
-from riskguard.schemas.risk import CaseFile, CaseScope, RiskTier
+from riskguard.schemas.risk import CaseFile, RiskTier
 from riskguard.store import Store
-from riskguard.usecases.acceptance.decisions import decide, deciding_role
-from riskguard.usecases.assessment.service import AlreadyInReview, AssessmentResult, assess_vendor
+from riskguard.usecases.acceptance.decisions import decide, deciding_role, subject_body
+from riskguard.usecases.assessment.service import AlreadyInReview, assess_vendor
+from riskguard.usecases.remediation.service import closed_controls
 from riskguard.usecases.scoring.service import score_case
-
-# Runs one live, paid assessment: (session factory input) -> result.
-LiveRunner = Callable[[str, Store, str], AssessmentResult]
+from riskguard.usecases.tiers import assessments
 
 
 class SignIn(StrictModel):
     persona: str
 
 
-class NewCase(StrictModel):
-    """Case intake (RG-01). Tenant, requester and evidence come from the server."""
-
-    title: str = Field(min_length=3, max_length=200)
-    scope: CaseScope
-
-
-class RunRequest(StrictModel):
-    mode: Literal["replay", "live"] = "replay"
-    confirm_paid: bool = False
-
-
 class Decision(StrictModel):
     action: Literal["APPROVE", "REJECT", "OVERRIDE", "RETURN_FOR_REWORK"]
     comment: str | None = Field(default=None, max_length=2000)
     override_outcome: RiskTier | None = None
-
-
-def signed_in(request: Request, authorization: Annotated[str, Header()] = "") -> Principal:
-    state = request.app.state
-    cases = frozenset(f.case.case_id for f in state.store.list_cases(TENANT))
-    principal = state.sessions.principal(authorization.removeprefix("Bearer "), cases)
-    if principal is None:
-        raise HTTPException(401, "sign in first")
-    return principal
 
 
 User = Annotated[Principal, Depends(signed_in)]
@@ -83,7 +63,7 @@ def create_app(
     rag: RagService,
     *,
     settings: Settings | None = None,
-    live: LiveRunner | None = None,
+    live: Mapping[str, Callable[..., Any]] | None = None,
     tracer: Tracer | None = None,
     spend: Callable[[], dict[str, float]] | None = None,
 ) -> FastAPI:
@@ -91,8 +71,10 @@ def create_app(
     if settings.environment not in ("development", "test"):
         raise RuntimeError("persona sign-in is for local demos only")
     app = FastAPI(title="RiskGuard AI", docs_url="/docs")
-    sessions, tracer = Sessions(), tracer or NoopTracer()
+    # Paid runners by use case: uc1, uc5 and uc6. Empty means recorded runs only.
+    sessions, tracer, live = Sessions(), tracer or NoopTracer(), live or {}
     app.state.sessions, app.state.store = sessions, store
+    add_routes(app, store, rag, tracer, live)
 
     def allow(user: Principal, action: Action, case_id: str | None = None) -> None:
         require(user, action, tenant_id=user.tenant_id, case_id=case_id)
@@ -137,12 +119,13 @@ def create_app(
     def summary(file: CaseFile) -> dict[str, Any]:
         score = score_case(file)
         approvals = store.list_approvals(file.case.tenant_id, file.case.case_id)
-        runs = store.list_runs(file.case.tenant_id, file.case.case_id)
-        latest = json.loads(runs[0]) if runs else None
+        runs = assessments(store, file.case.tenant_id, file.case.case_id)
+        latest = runs[0] if runs else None
         record = next((a for a in approvals if latest and a.subject_id == latest["draft_id"]), None)
+        closed = closed_controls(store, file.case.tenant_id, file.case.case_id)
         # The latest draft's findings, or the rules alone before an assessment.
         statuses = (
-            [f["status"] for f in latest["findings"]]
+            [f["status"] for f in latest["findings"] if f["control_family"] not in closed]
             if record
             else [o.status.value for o in score.controls]
         )
@@ -181,53 +164,24 @@ def create_app(
             "file": file.model_dump(mode="json"),
             "stale_evidence": [e.evidence_id for e in file.evidence if e.is_stale(file.as_of)],
             "scoring": score_case(file).model_dump(mode="json"),
-            "runs": [json.loads(r) for r in store.list_runs(user.tenant_id, case_id)],
+            "runs": assessments(store, user.tenant_id, case_id),
         }
 
     @app.post("/cases", status_code=201)
-    def create_case(body: NewCase, user: User) -> dict[str, str]:
+    def create_case(body: CaseScopeRequest, user: User) -> dict[str, str]:
         allow(user, Action.CREATE_CASE)
-        known = [
-            f
-            for f in store.list_cases(user.tenant_id)
-            if f.vendor.vendor_id == body.scope.vendor_id
-        ]
-        if not known:
-            raise HTTPException(422, "unknown vendor")
-        source, case_id = known[-1], f"case-{uuid4().hex[:8]}"
-        wanted = set(body.scope.control_families)
-        evidence = [
-            e.model_copy(update={"case_id": case_id})
-            for e in source.evidence
-            if wanted & set(e.control_families)
-        ]
-        file = CaseFile(
-            as_of=source.as_of,
-            vendor=source.vendor,
-            history=source.history,
-            case=source.case.model_copy(
-                update={
-                    "case_id": case_id,
-                    "title": body.title,
-                    "scope": body.scope,
-                    "requested_by": user.principal_id,
-                }
-            ),
-            evidence=evidence,
-        )
-        store.add_case(file)
-        return {"case_id": case_id}
+        return {"case_id": new_case_from(store, user, body)}
 
     @app.post("/cases/{case_id}/assess")
     def assess(case_id: Identifier, body: RunRequest, user: User) -> dict[str, Any]:
         case_or_404(user, case_id)
         allow(user, Action.RUN_AGENT, case_id)
         if body.mode == "live":
-            if live is None:
+            if "uc1" not in live:
                 raise HTTPException(503, "live runs are not configured")
             if not body.confirm_paid:
                 raise HTTPException(422, "a live run is paid and must be confirmed")
-            return live(case_id, store, user.principal_id).model_dump(mode="json")
+            return live["uc1"](case_id, store, user.principal_id).model_dump(mode="json")
         found = load_recording("uc1", case_id)
         if found is None:
             raise HTTPException(404, "no recorded run for this case")
@@ -242,10 +196,12 @@ def create_app(
     @app.get("/approvals")
     def approvals(user: User) -> list[dict[str, Any]]:
         allow(user, Action.READ_REGISTER)
-        return [
-            {**a.model_dump(mode="json"), "decided_by": deciding_role(a).value}
-            for a in store.list_approvals(user.tenant_id)
-        ]
+        out = []
+        for a in store.list_approvals(user.tenant_id):
+            subject = subject_body(store, a)
+            role = deciding_role(a, subject_tier=subject.get("tier"))
+            out.append({**a.model_dump(mode="json"), "decided_by": role.value, "subject": subject})
+        return out
 
     @app.post("/approvals/{subject_id}/decision")
     def decision(subject_id: Identifier, body: Decision, user: User) -> dict[str, Any]:
@@ -294,7 +250,7 @@ def create_app(
             "can_run_agent": authorize(
                 user, Action.RUN_AGENT, tenant_id=user.tenant_id, case_id=rows[0]["case_id"]
             ).allowed if rows else False,
-            "live_enabled": live is not None,
+            "live_enabled": bool(live),
             "as_of": datetime.now().astimezone().isoformat(),
         }  # fmt: skip
 

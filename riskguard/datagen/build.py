@@ -19,6 +19,15 @@ from riskguard.datagen.history import (
     build_remediation_history,
     build_tier_history,
 )
+from riskguard.datagen.manifests import ManifestScenario, build_manifests
+from riskguard.datagen.monitoring import (
+    ActivityWeek,
+    VendorEvent,
+    build_activity_history,
+    build_vendor_activity,
+    build_vendor_events,
+)
+from riskguard.datagen.questionnaires import QuestionnaireScenario, build_questionnaires
 from riskguard.schemas.common import StrictModel
 from riskguard.schemas.evaluation import CaseBundle, DatasetSplit
 from riskguard.schemas.risk import CaseFile
@@ -32,6 +41,11 @@ DATASETS: dict[str, tuple[type[StrictModel], Callable[[], Sequence[StrictModel]]
     "tier_history": (TierRecord, build_tier_history),
     "remediation_history": (RemediationRecord, build_remediation_history),
     "finding_texts": (FindingText, build_finding_texts),
+    "vendor_events": (VendorEvent, build_vendor_events),
+    "vendor_activity": (ActivityWeek, build_vendor_activity),
+    "activity_history": (ActivityWeek, build_activity_history),
+    "agent_manifests": (ManifestScenario, build_manifests),
+    "questionnaires": (QuestionnaireScenario, build_questionnaires),
 }
 
 

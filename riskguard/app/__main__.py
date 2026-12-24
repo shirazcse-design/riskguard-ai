@@ -16,11 +16,15 @@ from pathlib import Path
 
 import uvicorn
 
+from riskguard.agents.specs import UC5_PLANNER, UC6_ANSWERER
 from riskguard.app.api import create_app
 from riskguard.config import REPO_ROOT
+from riskguard.harness.agent_run import LiveDrafter
 from riskguard.rag.retrieval import RagService
 from riskguard.store import Store, seed_demo
 from riskguard.usecases.assessment.service import STORE_PATH, LiveAssessor
+from riskguard.usecases.questionnaire.service import answer_questionnaire
+from riskguard.usecases.remediation.service import plan_remediation
 
 
 def main() -> int:
@@ -40,7 +44,11 @@ def main() -> int:
         ledger, assessor = SpendLedger.from_settings(settings), LiveAssessor()
         options = {
             "settings": settings,
-            "live": assessor,
+            "live": {
+                "uc1": assessor,
+                "uc5": LiveDrafter(UC5_PLANNER, plan_remediation, assessor.tracer),
+                "uc6": LiveDrafter(UC6_ANSWERER, answer_questionnaire, assessor.tracer),
+            },
             "tracer": assessor.tracer,
             "spend": lambda: {"used": ledger.committed_usd, "cap": ledger.cap_usd},
         }

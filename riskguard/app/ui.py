@@ -2,65 +2,32 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
-import httpx
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-API = os.environ.get("RG_API_URL", "http://127.0.0.1:8600")
-TIERS = ("LOW", "MODERATE", "HIGH", "CRITICAL")
-# Status colors always appear with an icon and a label.
-TIER_COLOR = {"LOW": "#0aac23", "MODERATE": "#fbb315", "HIGH": "#f18a59", "CRITICAL": "#dc3c3d"}
-TIER_ICON = {"LOW": "🟢", "MODERATE": "🟡", "HIGH": "🟠", "CRITICAL": "🔴"}
-FINDING = {
-    "CONTROL_EFFECTIVE": "✅ Effective",
-    "CONTROL_GAP": "❌ Gap",
-    "INSUFFICIENT_EVIDENCE": "❔ Not enough evidence",
-}
-STATUS = {
-    "NOT_ASSESSED": "Not assessed",
-    "RUN_STOPPED": "Run stopped, needs a person",
-    "DRAFT": "Returned for rework",
-    "PENDING_REVIEW": "Waiting for review",
-    "APPROVED": "Approved",
-    "REJECTED": "Rejected",
-    "OVERRIDDEN": "Overridden",
-}
-MODE = {
-    "live": "Live run",
-    "replay": "Replay of a recorded run",
-    "scripted": "Scripted test, not a real model",
-}
-
-
-def words(value: str) -> str:
-    return "SaaS" if value == "saas" else value.replace("_", " ").capitalize()
-
-
-def tier(value: str) -> str:
-    return f"{TIER_ICON[value]} {value.capitalize()}"
-
-
-def call(method: str, path: str, body: dict[str, Any] | None = None) -> Any:
-    """Call the API; on failure show the reason and stop the page."""
-    token = st.session_state.get("token")
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
-    try:
-        reply = httpx.request(method, API + path, json=body, headers=headers, timeout=150)
-    except httpx.HTTPError:
-        st.error("The RiskGuard API is not reachable. Start it with `python -m riskguard.app`.")
-        st.stop()
-    if reply.status_code == 401 and path != "/session":  # the API restarted
-        st.session_state.pop("token", None)
-        st.rerun()
-    if reply.is_error:
-        detail = reply.json().get("detail", "The request failed.")
-        st.error(detail if isinstance(detail, str) else "Some of the input is not valid.")
-        st.stop()
-    return reply.json()
+from riskguard.app.ui_common import (
+    FINDING,
+    MODE,
+    STATUS,
+    TIER_COLOR,
+    TIERS,
+    call,
+    show_flash,
+    tier,
+    words,
+)
+from riskguard.app.ui_usecases import (
+    agent_governance,
+    monitoring,
+    questionnaires,
+    remediation,
+    risk_acceptance,
+    show_subject,
+    subject_label,
+)
 
 
 def sign_in() -> None:
@@ -71,11 +38,6 @@ def sign_in() -> None:
     if st.session_state.get("persona") != persona or "token" not in st.session_state:
         session = call("POST", "/session", {"persona": persona})
         st.session_state.update(persona=persona, token=session["token"], role=session["role"])
-
-
-def show_flash() -> None:
-    if message := st.session_state.pop("flash", None):
-        st.success(message)
 
 
 def overview() -> None:
@@ -112,6 +74,7 @@ def overview() -> None:
     )
 
     rows = call("GET", "/cases")
+    where_risk_sits(rows)
     st.subheader("Cases")
     left, right = st.columns(2)
     tiers = left.multiselect("Tier", TIERS, format_func=str.capitalize, placeholder="All tiers")
@@ -138,6 +101,31 @@ def overview() -> None:
         ),
         hide_index=True, width="stretch",
     )  # fmt: skip
+
+
+def where_risk_sits(rows: list[dict[str, Any]]) -> None:
+    """High and Critical cases by data sensitivity and business criticality."""
+    data = ("public", "internal", "confidential", "restricted")
+    critical = ("low", "moderate", "high", "mission_critical")
+    high = [r for r in rows if r["tier"] in ("HIGH", "CRITICAL")]
+    counts = [
+        [sum(r["criticality"] == c and r["data_sensitivity"] == d for r in high) for d in data]
+        for c in critical
+    ]
+    st.subheader("Where High and Critical cases sit")
+    figure = go.Figure(
+        go.Heatmap(
+            z=counts, x=[words(d) for d in data], y=[words(c) for c in critical],
+            text=counts, texttemplate="%{text}", xgap=2, ygap=2, showscale=False,
+            colorscale=[[0, "#eef4fc"], [1, "#1f5fbf"]],
+            hovertemplate="%{y} criticality, %{x} data: %{z} cases<extra></extra>",
+        )
+    )  # fmt: skip
+    figure.update_layout(
+        height=260, margin={"l": 0, "r": 0, "t": 5, "b": 5},
+        xaxis={"title": "Data sensitivity"}, yaxis={"title": "Business criticality"},
+    )  # fmt: skip
+    st.plotly_chart(figure, width="stretch", config={"displayModeBar": False})
 
 
 def show_findings(result: dict[str, Any]) -> None:
@@ -269,13 +257,16 @@ def review() -> None:
     else:
         choice = st.selectbox(
             f"{len(pending)} waiting", pending,
-            format_func=lambda r: f"{r['case_id']}  ·  {tier(r['proposed_outcome'])}",
+            format_func=subject_label,
         )  # fmt: skip
-        data = call("GET", f"/cases/{choice['case_id']}")
-        run = next((r for r in data["runs"] if r["draft_id"] == choice["subject_id"]), None)
-        st.markdown(f"**{data['file']['vendor']['name']}**")
-        if run:
-            show_run(run)
+        if choice["subject_type"] == "risk_assessment":
+            data = call("GET", f"/cases/{choice['case_id']}")
+            run = next((r for r in data["runs"] if r["draft_id"] == choice["subject_id"]), None)
+            st.markdown(f"**{data['file']['vendor']['name']}**")
+            if run:
+                show_run(run)
+        else:
+            show_subject(choice)
         st.divider()
         decide(choice)
 
@@ -285,11 +276,11 @@ def review() -> None:
         st.dataframe(
             pd.DataFrame(
                 {
-                    "Case": [r["case_id"] for r in done],
+                    "Item": [r["case_id"] for r in done],
+                    "Type": [words(r["subject_type"]) for r in done],
                     "Decision": [STATUS[r["state"]] for r in done],
-                    "Proposed": [tier(r["proposed_outcome"]) for r in done],
-                    "Final": [tier(r["final_outcome"]) if r["final_outcome"] else "None"
-                              for r in done],
+                    "Proposed": [outcome(r["proposed_outcome"]) for r in done],
+                    "Final": [outcome(r["final_outcome"]) for r in done],
                     "By": [r["history"][-1]["actor_id"] for r in done],
                     "Reason": [r["history"][-1]["comment"] or "" for r in done],
                 }
@@ -298,32 +289,39 @@ def review() -> None:
         )  # fmt: skip
 
 
+def outcome(value: str | None) -> str:
+    return "None" if value is None else tier(value) if value in TIERS else words(value.lower())
+
+
 def decide(record: dict[str, Any]) -> None:
     role = st.session_state["role"]
     if role not in ("risk_owner", "grc_leader"):
         st.info(f"This decision belongs to the {words(record['decided_by']).lower()}.")
         return
     if role == "risk_owner" and record["decided_by"] == "grc_leader":
-        st.info("High and Critical assessments are decided by the GRC leader.")
+        st.info("High and Critical risks are decided by the GRC leader.")
         return
+    tiered = record["proposed_outcome"] in TIERS
     labels = {
-        "APPROVE": f"Approve as {record['proposed_outcome'].capitalize()}",
+        "APPROVE": f"Approve as {record['proposed_outcome'].capitalize()}" if tiered else "Approve",
         "OVERRIDE": "Change the tier",
         "REJECT": "Reject",
         "RETURN_FOR_REWORK": "Send back for rework",
     }
+    if not tiered:
+        labels.pop("OVERRIDE")
     action = st.radio("Your decision", list(labels), format_func=labels.get, horizontal=True)
-    outcome = None
+    new_tier = None
     if action == "OVERRIDE":
         others = [t for t in TIERS if t != record["proposed_outcome"]]
-        outcome = st.selectbox("New tier", others, format_func=tier)
+        new_tier = st.selectbox("New tier", others, format_func=tier)
     needed = action in ("OVERRIDE", "REJECT")
     comment = st.text_area("Reason" + (" (required)" if needed else " (optional)"), max_chars=2000)
     if st.button("Record decision", type="primary"):
         if needed and not comment.strip():
             st.error("Please give a reason.")
             return
-        body = {"action": action, "comment": comment or None, "override_outcome": outcome}
+        body = {"action": action, "comment": comment or None, "override_outcome": new_tier}
         call("POST", f"/approvals/{record['subject_id']}/decision", body)
         st.session_state["flash"] = f"Decision recorded for {record['case_id']}."
         st.rerun()
@@ -383,6 +381,11 @@ sign_in()
 pages = [
     st.Page(overview, title="Overview", icon="📊", default=True),
     st.Page(assessment, title="Assessment", icon="🔎"),
+    st.Page(monitoring, title="Monitoring", icon="📡"),
+    st.Page(agent_governance, title="AI agents", icon="🧭"),
+    st.Page(remediation, title="Remediation", icon="🛠️"),
+    st.Page(questionnaires, title="Questionnaires", icon="📝"),
+    st.Page(risk_acceptance, title="Risk acceptance", icon="⏳"),
     st.Page(review, title="Review queue", icon="✅"),
     st.Page(agent_runs, title="Agent runs", icon="🤖"),
 ]
