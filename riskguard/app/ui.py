@@ -9,17 +9,19 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from riskguard.app.ui_common import (
-    FINDING,
     MODE,
     STATUS,
     TIER_COLOR,
     TIERS,
     call,
     show_flash,
+    show_run,
     tier,
     words,
 )
 from riskguard.app.ui_evaluation import evaluation
+from riskguard.app.ui_explain import how_it_works
+from riskguard.app.ui_run import run_use_cases
 from riskguard.app.ui_usecases import (
     agent_governance,
     monitoring,
@@ -33,8 +35,12 @@ from riskguard.app.ui_usecases import (
 
 def sign_in() -> None:
     personas = call("GET", "/personas")
+    if wanted := st.session_state.pop("switch_to", None):  # set by the Run use cases page
+        st.session_state["persona_choice"] = wanted
     with st.sidebar:
-        persona = st.selectbox("Signed in as", list(personas), format_func=personas.get)
+        persona = st.selectbox(
+            "Signed in as", list(personas), format_func=personas.get, key="persona_choice"
+        )
         st.caption("Demo sign-in with synthetic data. Not production authentication.")
     if st.session_state.get("persona") != persona or "token" not in st.session_state:
         session = call("POST", "/session", {"persona": persona})
@@ -127,41 +133,6 @@ def where_risk_sits(rows: list[dict[str, Any]]) -> None:
         xaxis={"title": "Data sensitivity"}, yaxis={"title": "Business criticality"},
     )  # fmt: skip
     st.plotly_chart(figure, width="stretch", config={"displayModeBar": False})
-
-
-def show_findings(result: dict[str, Any]) -> None:
-    for f in result["findings"]:
-        by = "policy rules" if f["decision_path"] == ["rules"] else "AI agent, checked in code"
-        title = f"{FINDING[f['status']]}  ·  {words(f['control_family'])}"
-        with st.expander(title, expanded=f["status"] != "CONTROL_EFFECTIVE"):
-            st.write(f["rationale"])
-            for c in f["citations"]:
-                st.markdown("> " + c["quote"].replace("\n", " "))
-                st.caption(f"{words(c['kind'])} {c['source_id']}")
-            action = "" if f["next_action"] == "NONE" else f"  ·  Next: {words(f['next_action'])}"
-            st.caption(f"Decided by {by}  ·  Uncertainty {f['uncertainty'].lower()}{action}")
-
-
-def show_run(result: dict[str, Any]) -> None:
-    st.caption(
-        f"{MODE[result['mode']]}  ·  {result['agent_name']} v{result['agent_version']}  ·  "
-        f"{result['model']}"
-    )
-    if result["draft_id"] is None:
-        reason = words(result["stop_reason"])
-        st.warning(f"The agent did not produce a draft ({reason}). A person needs to assess this.")
-        for problem in result["problems"]:
-            st.write("- " + problem)
-    if result["summary"]:
-        st.info(result["summary"])
-    a, b = st.columns(2)
-    a.metric("Policy tier (minimum)", tier(result["policy_tier"]))
-    b.metric("Proposed tier", tier(result["proposed_tier"]))
-    show_findings(result)
-    if result["unresolved_questions"]:
-        st.markdown("**Open questions**")
-        for question in result["unresolved_questions"]:
-            st.write("- " + question)
 
 
 def assessment() -> None:
@@ -379,8 +350,12 @@ def audit() -> None:
 
 st.set_page_config(page_title="RiskGuard AI", page_icon="🛡️", layout="wide")
 sign_in()
+run_page = st.Page(run_use_cases, title="Run use cases", icon="▶️")
+st.session_state["run_page"] = run_page  # so How it works can link to it
 pages = [
     st.Page(overview, title="Overview", icon="📊", default=True),
+    st.Page(how_it_works, title="How it works", icon="💡"),
+    run_page,
     st.Page(assessment, title="Assessment", icon="🔎"),
     st.Page(monitoring, title="Monitoring", icon="📡"),
     st.Page(agent_governance, title="AI agents", icon="🧭"),

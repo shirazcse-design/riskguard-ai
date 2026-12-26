@@ -101,3 +101,38 @@ def show_stop(run: dict[str, Any] | None) -> None:
             st.write("- " + problem)
     elif run and run.get("use_case") == "uc6" and run["problems"]:
         st.warning("RiskGuard held an answer that failed its checks. A person must write it.")
+
+
+def show_findings(result: dict[str, Any]) -> None:
+    for f in result["findings"]:
+        by = "policy rules" if f["decision_path"] == ["rules"] else "AI agent, checked in code"
+        title = f"{FINDING[f['status']]}  ·  {words(f['control_family'])}"
+        with st.expander(title, expanded=f["status"] != "CONTROL_EFFECTIVE"):
+            st.write(f["rationale"])
+            for c in f["citations"]:
+                st.markdown("> " + c["quote"].replace("\n", " "))
+                st.caption(f"{words(c['kind'])} {c['source_id']}")
+            action = "" if f["next_action"] == "NONE" else f"  ·  Next: {words(f['next_action'])}"
+            st.caption(f"Decided by {by}  ·  Uncertainty {f['uncertainty'].lower()}{action}")
+
+
+def show_run(result: dict[str, Any]) -> None:
+    st.caption(
+        f"{MODE[result['mode']]}  ·  {result['agent_name']} v{result['agent_version']}  ·  "
+        f"{result['model']}"
+    )
+    if result["draft_id"] is None:
+        reason = words(result["stop_reason"])
+        st.warning(f"The agent did not produce a draft ({reason}). A person needs to assess this.")
+        for problem in result["problems"]:
+            st.write("- " + problem)
+    if result["summary"]:
+        st.info(result["summary"])
+    a, b = st.columns(2)
+    a.metric("Policy tier (minimum)", tier(result["policy_tier"]))
+    b.metric("Proposed tier", tier(result["proposed_tier"]))
+    show_findings(result)
+    if result["unresolved_questions"]:
+        st.markdown("**Open questions**")
+        for question in result["unresolved_questions"]:
+            st.write("- " + question)
