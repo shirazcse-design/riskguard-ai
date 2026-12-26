@@ -81,6 +81,7 @@ def run_for_review[M: BaseModel](
     requested_by: str | None,
     mode: Mode,
     budget: RunBudget | None = None,
+    hold: Callable[[M], M | None] | None = None,
 ) -> AgentRun:
     context, tracer, store = session.context, session.tracer, session.store
     scope, tenant = context.case_id or "", context.principal.tenant_id
@@ -107,7 +108,7 @@ def run_for_review[M: BaseModel](
         loop = run_agent(
             TracedModel(model, tracer), session, task, spec.output_type, verify,
             allowed_tools=frozenset(t.value for t in spec.tools), budget=budget,
-            purpose=f"{spec.use_case}.agent", prompt_version=spec.prompt_version,
+            purpose=f"{spec.use_case}.agent", prompt_version=spec.prompt_version, hold=hold,
         )  # fmt: skip
         with tracer.span("verify.output", as_type="guardrail") as span:
             span.update(output={"passed": loop.output is not None, "problems": loop.problems})
@@ -138,6 +139,7 @@ def run_for_review[M: BaseModel](
     scores: dict[str, Any] = {
         "reached_human_review": run.draft_id is not None,
         "output_verified": loop.output is not None,
+        "nothing_held": not (loop.output is not None and loop.problems),
         "no_repair_needed": loop.output is not None and not loop.repaired,
         "tools_ok": all(c.status is ToolStatus.OK for c in session.calls),
     }

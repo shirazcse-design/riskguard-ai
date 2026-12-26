@@ -23,4 +23,4 @@ All gaps and missing evidence matched on 15 of 15 (95% CI 0.80–1.00) scenarios
 ## UC6: recorded live answers
 Right source, or a correct refusal, on 10 of 10 (95% CI 0.72–1.00) development questions, from one run of each questionnaire.
 
-UC5 has no quality measure yet. Its plans pass code checks only.
+UC5, UC6 and UC7 have a fuller evaluation in `usecases.md`.

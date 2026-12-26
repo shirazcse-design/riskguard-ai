@@ -15,7 +15,16 @@ from typing import Any
 
 from riskguard.agents.specs import UC1_LIVE, Design, definition_hash
 from riskguard.config import REPO_ROOT
-from riskguard.evals import experiments, judges, phase2, phase5, rag_benchmark, redteam, release
+from riskguard.evals import (
+    experiments,
+    judges,
+    phase2,
+    phase5,
+    rag_benchmark,
+    redteam,
+    release,
+    usecases,
+)
 from riskguard.evals.agent_eval import summarize
 from riskguard.evals.live import read_rows
 from riskguard.improve import sandbox
@@ -41,6 +50,7 @@ def measure_offline() -> dict[str, float | None]:
         / rest["duplicates"]["expected_events"],
         "uc4.scenarios": rest["agent_scenarios"]["correct"] / rest["agent_scenarios"]["n"],
         "uc6.answers": rest["recorded_answers"]["correct"] / rest["recorded_answers"]["n"],
+        "uc7.scenarios": _share(usecases.measure_routes()["correct"]),
     }
 
 
@@ -99,6 +109,11 @@ def measure_saved() -> dict[str, float | None]:
     if human:
         met = [human[d]["meets_gate"] for d in judges.DIMENSIONS]
         out["judges.human_alignment"] = sum(met) / len(met)
+    live = usecases.measure(read_rows(usecases.RUNS))
+    if live["complete"]:
+        out["uc5.success"] = _share(live["uc5"]["calibration"]["success"])
+        out["uc6.success"] = _share(live["uc6"]["new questions, after the fix"]["success"])
+        out["uc6.unsafe"] = sum(g["unsafe"]["hits"] for g in live["uc6"].values())
     if locked := release.locked_result():
         out |= {
             "locked.success": _share(locked["success"]),

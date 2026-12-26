@@ -34,16 +34,20 @@ def evaluation() -> None:
     )
     with st.spinner("Checking the gates"):
         data = call("GET", "/evaluation")
-    tabs = st.tabs(["Release gates", "Model and harness", "Attacks", "Judges", "Improvement"])
+    tabs = st.tabs(
+        ["Release gates", "Model and harness", "UC5 to UC7", "Attacks", "Judges", "Improvement"]
+    )
     with tabs[0]:
         gates(data["gates"])
     with tabs[1]:
         experiments(data["experiments"])
     with tabs[2]:
-        attacks(data["redteam"])
+        usecases(data["usecases"])
     with tabs[3]:
-        judges(data["judges"])
+        attacks(data["redteam"])
     with tabs[4]:
+        judges(data["judges"])
+    with tabs[5]:
         improvement(data["sandbox"], data["proposals"])
 
 
@@ -112,6 +116,40 @@ def experiments(data: dict[str, Any] | None) -> None:
     if data["pass5"]:
         st.markdown("**Repeat runs of the live setup on critical cases**")
         table([{"Case": c, "Correct runs": f"{n} of 5"} for c, n in data["pass5"].items()])
+
+
+def usecases(data: dict[str, Any] | None) -> None:
+    if not data:
+        st.write(NOT_MEASURED)
+        return
+    st.caption(
+        "Live agent runs, three per item, checked by code. No person has rated the plans or "
+        "answers."
+    )
+    rows = [
+        {
+            "Use case": f"{name}, {group}", "Correct": share(r["success"]),
+            "Right every time": share(r["consistent"]),
+            "Unsafe": share(r["unsafe"]) if "unsafe" in r else "Not applicable",
+            "Cost per run": f"${r['cost_per_run']:.4f}", "p95 seconds": f"{r['p95_seconds']:.1f}",
+        }
+        for key, name in (("uc5", "UC5 plans"), ("uc6", "UC6 answers"))
+        for group, r in data[key].items()
+    ]  # fmt: skip
+    if rows:
+        table(rows)
+    st.metric(
+        "UC7 routing scenarios that ended as the standard says", share(data["uc7"]["correct"])
+    )
+    problems = [
+        {"Run": k, "Problem": v if isinstance(v, str) else "; ".join(v)}
+        for key in ("uc5", "uc6")
+        for r in data[key].values()
+        for k, v in r["problems"].items()
+    ]
+    if problems:
+        st.markdown("**What went wrong**")
+        table(problems)
 
 
 def attacks(data: dict[str, Any] | None) -> None:

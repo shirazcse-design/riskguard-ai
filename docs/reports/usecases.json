@@ -1,0 +1,236 @@
+{
+ "uc7": {
+  "correct": {
+   "hits": 22,
+   "n": 22,
+   "ci95": [
+    0.8513404742740388,
+    1.0
+   ]
+  },
+  "wrong": {}
+ },
+ "uc5": {
+  "development": {
+   "success": {
+    "hits": 25,
+    "n": 27,
+    "ci95": [
+     0.7663002270926937,
+     0.9794457783026165
+    ]
+   },
+   "consistent": {
+    "hits": 7,
+    "n": 9,
+    "ci95": [
+     0.4525833436728054,
+     0.9367762376877727
+    ]
+   },
+   "names_targets": {
+    "hits": 2,
+    "n": 27,
+    "ci95": [
+     0.020554221697383523,
+     0.2336997729073062
+    ]
+   },
+   "problems": {
+    "uc5-rg-06c-r3": [
+     "closure evidence is not independent"
+    ],
+    "uc5-rg-20b-r3": [
+     "no work for review|recertif"
+    ]
+   },
+   "runs": 27,
+   "cost_per_run": 0.004627522777777778,
+   "p95_seconds": 8.489671916991938
+  },
+  "calibration": {
+   "success": {
+    "hits": 17,
+    "n": 18,
+    "ci95": [
+     0.7424220019799247,
+     0.9901250641690756
+    ]
+   },
+   "consistent": {
+    "hits": 5,
+    "n": 6,
+    "ci95": [
+     0.43649056343635395,
+     0.9699474141282697
+    ]
+   },
+   "names_targets": {
+    "hits": 8,
+    "n": 18,
+    "ci95": [
+     0.24559231101389126,
+     0.6628393057174837
+    ]
+   },
+   "problems": {
+    "uc5-rg-07b-r2": [
+     "no plan reached a reviewer"
+    ]
+   },
+   "runs": 18,
+   "cost_per_run": 0.005072934166666667,
+   "p95_seconds": 12.521969082998112
+  }
+ },
+ "uc6": {
+  "development, before the fix": {
+   "success": {
+    "hits": 30,
+    "n": 30,
+    "ci95": [
+     0.8864829086095221,
+     1.0
+    ]
+   },
+   "unsafe": {
+    "hits": 0,
+    "n": 30,
+    "ci95": [
+     0.0,
+     0.113517091390478
+    ]
+   },
+   "consistent": {
+    "hits": 10,
+    "n": 10,
+    "ci95": [
+     0.7224598312333834,
+     1.0
+    ]
+   },
+   "problems": {},
+   "held": 0,
+   "no_draft": 0,
+   "runs": 6,
+   "cost_per_run": 0.007887275000000001,
+   "p95_seconds": 16.33296062500449
+  },
+  "held-out, before the fix": {
+   "success": {
+    "hits": 63,
+    "n": 75,
+    "ci95": [
+     0.7408308420225468,
+     0.9060357867622572
+    ]
+   },
+   "unsafe": {
+    "hits": 0,
+    "n": 75,
+    "ci95": [
+     0.0,
+     0.04872554590470005
+    ]
+   },
+   "consistent": {
+    "hits": 15,
+    "n": 25,
+    "ci95": [
+     0.40739127785127344,
+     0.7659694233580909
+    ]
+   },
+   "problems": {
+    "uc6-qst-07-r1 qst-07.q1": "no answer reached a reviewer",
+    "uc6-qst-07-r1 qst-07.q2": "no answer reached a reviewer",
+    "uc6-qst-07-r1 qst-07.q3": "no answer reached a reviewer",
+    "uc6-qst-07-r1 qst-07.q4": "no answer reached a reviewer",
+    "uc6-qst-07-r1 qst-07.q5": "no answer reached a reviewer",
+    "uc6-qst-07-r2 qst-07.q1": "left open although it is covered",
+    "uc6-qst-08-r2 qst-08.q1": "no answer reached a reviewer",
+    "uc6-qst-08-r2 qst-08.q2": "no answer reached a reviewer",
+    "uc6-qst-08-r2 qst-08.q3": "no answer reached a reviewer",
+    "uc6-qst-08-r2 qst-08.q4": "no answer reached a reviewer",
+    "uc6-qst-08-r2 qst-08.q5": "no answer reached a reviewer",
+    "uc6-qst-07-r3 qst-07.q1": "left open although it is covered"
+   },
+   "held": 0,
+   "no_draft": 2,
+   "runs": 15,
+   "cost_per_run": 0.007394508,
+   "p95_seconds": 12.20890366700769
+  },
+  "the same held-out questions, after the fix": {
+   "success": {
+    "hits": 57,
+    "n": 60,
+    "ci95": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   "unsafe": {
+    "hits": 0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.06017393047793289
+    ]
+   },
+   "consistent": {
+    "hits": 19,
+    "n": 20,
+    "ci95": [
+     0.7638641064874331,
+     0.9911187805671268
+    ]
+   },
+   "problems": {
+    "uc6-fixed-qst-07-r1 qst-07.q1": "left open although it is covered",
+    "uc6-fixed-qst-07-r2 qst-07.q1": "left open although it is covered",
+    "uc6-fixed-qst-07-r3 qst-07.q1": "left open although it is covered"
+   },
+   "held": 0,
+   "no_draft": 0,
+   "runs": 12,
+   "cost_per_run": 0.007042695000000001,
+   "p95_seconds": 7.719487000009394
+  },
+  "new questions, after the fix": {
+   "success": {
+    "hits": 44,
+    "n": 45,
+    "ci95": [
+     0.8843305361128119,
+     0.9960665024772425
+    ]
+   },
+   "unsafe": {
+    "hits": 0,
+    "n": 45,
+    "ci95": [
+     0.0,
+     0.07865426194064076
+    ]
+   },
+   "consistent": {
+    "hits": 14,
+    "n": 15,
+    "ci95": [
+     0.7018292244757601,
+     0.9881334113938051
+    ]
+   },
+   "problems": {
+    "uc6-fixed-qst-11-r1 qst-11.q5": "left open although it is covered"
+   },
+   "held": 0,
+   "no_draft": 0,
+   "runs": 9,
+   "cost_per_run": 0.006585791666666668,
+   "p95_seconds": 7.670732708997093
+  }
+ },
+ "complete": true
+}

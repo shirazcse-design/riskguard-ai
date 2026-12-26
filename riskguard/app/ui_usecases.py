@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import pandas as pd
@@ -168,6 +168,14 @@ def monitoring() -> None:
     data = call("GET", "/monitoring")
     alerts = data["alerts"]
     st.caption(f"Synthetic events and activity up to {data['as_of']}.")
+    if plan := data["schedule"]:
+        last, following = (
+            datetime.fromisoformat(plan[k]).strftime("%d %b %Y, %H:%M UTC") if plan[k] else "never"
+            for k in ("last_run", "next_run")
+        )
+        st.caption(f"Runs every {plan['every_hours']:g} hours. Last: {last}. Next: {following}.")
+    else:
+        st.caption("No schedule is on. Runs start by hand.")
     if not alerts:
         st.write("No alerts yet. Run monitoring to check for events and unusual activity.")
         return

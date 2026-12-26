@@ -41,6 +41,7 @@ from riskguard.schemas.risk import CaseFile, RiskTier
 from riskguard.store import Store
 from riskguard.usecases.acceptance.decisions import decide, deciding_role, subject_body
 from riskguard.usecases.assessment.service import AlreadyInReview, assess_vendor
+from riskguard.usecases.monitoring.schedule import MonitoringSchedule
 from riskguard.usecases.remediation.service import closed_controls
 from riskguard.usecases.scoring.service import score_case
 from riskguard.usecases.tiers import assessments
@@ -67,6 +68,7 @@ def create_app(
     live: Mapping[str, Callable[..., Any]] | None = None,
     tracer: Tracer | None = None,
     spend: Callable[[], dict[str, float]] | None = None,
+    schedule: MonitoringSchedule | None = None,
 ) -> FastAPI:
     settings = settings or Settings(_env_file=None)
     if settings.environment not in ("development", "test"):
@@ -75,7 +77,7 @@ def create_app(
     # Paid runners by use case: uc1, uc5 and uc6. Empty means recorded runs only.
     sessions, tracer, live = Sessions(), tracer or NoopTracer(), live or {}
     app.state.sessions, app.state.store = sessions, store
-    add_routes(app, store, rag, tracer, live)
+    add_routes(app, store, rag, tracer, live, schedule)
     add_evaluation_routes(app)
 
     def allow(user: Principal, action: Action, case_id: str | None = None) -> None:

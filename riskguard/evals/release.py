@@ -124,8 +124,9 @@ def render(results: list[dict[str, Any]], locked: dict[str, Any] | None) -> str:
         f"**Beta: {readiness(results, 'beta').lower()}. v1.0: {readiness(results, 'v1').lower()}.**"
         " All data is synthetic, so these results do not show real-world accuracy.",
         "",
-        "The saved UC1 runs used `harness-v1`. `harness-v2` only adds two checks to answers that "
-        "used to crash, so a run that finished before would finish the same way.",
+        "The saved UC1 runs used `harness-v1`. `harness-v3` only changes UC6. "
+        "`harness-v2` only adds two checks to answers that used to crash, "
+        "so a run that finished before would finish the same way.",
         "",
         "## Gates",
         "| Stage | Gate | Limit | Measured | Result |",

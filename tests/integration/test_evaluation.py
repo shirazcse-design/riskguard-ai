@@ -326,7 +326,7 @@ def test_evaluation_page_renders(monkeypatch):
     ]
     page.run()
     assert not page.exception, page.exception
-    assert not page.error and len(page.tabs) == 5
+    assert not page.error and len(page.tabs) == 6
 
 
 def test_evaluation_page_data():

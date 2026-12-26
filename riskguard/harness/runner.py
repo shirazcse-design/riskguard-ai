@@ -30,7 +30,8 @@ from riskguard.schemas.agent_state import BudgetUsage, RunBudget, StopReason
 from riskguard.schemas.common import StrictModel
 
 logger = logging.getLogger(__name__)
-HARNESS_VERSION = "harness-v2"  # v2 checks two more ways an answer can be unusable
+# v2 checks two more ways an answer can be unusable. v3 lets UC6 hold one bad answer, not all.
+HARNESS_VERSION = "harness-v3"
 
 
 class LoopResult(StrictModel):
@@ -55,7 +56,10 @@ def run_agent[M: BaseModel](
     purpose: str,
     prompt_version: str | None = None,
     clock: Callable[[], float] = time.monotonic,
+    hold: Callable[[M], M | None] | None = None,
 ) -> LoopResult:
+    """`hold` may replace the parts of a failed answer that a person must write instead. What it
+    returns goes through the same checks, and the original problems stay on the result."""
     budget, usage = budget or RunBudget(), BudgetUsage()
     items: list[dict[str, Any]] = [user_message(task)]
     started, cost, calls, repaired = clock(), 0.0, 0, False
@@ -118,6 +122,9 @@ def run_agent[M: BaseModel](
         if not problems:
             return stop(StopReason.COMPLETED, output)
         if repaired:
+            kept = hold(output) if hold and output is not None else None
+            if kept is not None and not verify(kept):
+                return stop(StopReason.COMPLETED, kept)
             return stop(StopReason.GUARDRAIL_DENIED)
         repaired = True
         items.append(

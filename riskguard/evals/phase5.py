@@ -107,7 +107,7 @@ def render(m: dict[str, Any]) -> str:
         f"Right source, or a correct refusal, on {rate(q['correct'], q['n'])} development "
         "questions, from one run of each questionnaire.",
         "",
-        "UC5 has no quality measure yet. Its plans pass code checks only.",
+        "UC5, UC6 and UC7 have a fuller evaluation in `usecases.md`.",
     ]
     return "\n".join(lines) + "\n"
 
