@@ -99,3 +99,5 @@ def show_stop(run: dict[str, Any] | None) -> None:
         st.warning(f"The last run made no draft ({words(run['stop_reason'])}).")
         for problem in run["problems"]:
             st.write("- " + problem)
+    elif run and run.get("use_case") == "uc6" and run["problems"]:
+        st.warning("RiskGuard held an answer that failed its checks. A person must write it.")

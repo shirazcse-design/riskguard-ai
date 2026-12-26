@@ -15,7 +15,7 @@ from riskguard.improve.proposals import Proposals
 
 REPORTS = {
     "experiments": "phase6b-experiments", "redteam": "phase6b-redteam",
-    "judges": "phase6b-judges", "sandbox": "phase7-sandbox",
+    "judges": "phase6b-judges", "sandbox": "phase7-sandbox", "usecases": "usecases",
 }  # fmt: skip
 
 

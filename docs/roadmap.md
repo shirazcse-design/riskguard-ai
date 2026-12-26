@@ -53,8 +53,11 @@ The others have no agent on purpose. UC2 is rules and ML. UC3 uses rules for tri
 - The container files are written but untested, because Docker was not running.
 - The UC4 tier scale and the UC5 owner directory are proposals in `usecases/agent_governance/service.py` and `data/policies/treatment_policy.json`.
 - UC4 rates RiskGuard's own agents High, because held-out evaluation and Langfuse retention are not evidenced yet. The locked test and the owner's Langfuse setting would close both.
-- UC3 runs on demand or from a scheduler with `python -m riskguard.usecases.monitoring.service`; no schedule is set up. Closure evidence in the app is synthetic samples.
-- UC5 and UC6 were first tested on two development scenarios each. That is a smoke test, not a quality measure.
+- UC3 runs every 24 hours while the app is running (`--monitor-hours`, 0 turns it off), by hand, or from an outside scheduler with `python -m riskguard.usecases.monitoring.service`. The app must stay on for its own schedule. It reads synthetic events up to a fixed week, so repeat runs find nothing new. Closure evidence in the app is synthetic samples.
+- UC5, UC6 and UC7 are measured in `docs/reports/usecases.md`. The checks are code. No person has rated the plans or answers.
+- UC5 plans rarely name the policy's own target, such as 90 days for access reviews (10 of 45 runs). A prompt change could fix this, but it means a new agent version, so the owner decides.
+- UC6 now holds one failed answer instead of discarding the whole questionnaire. An offline test shows this; it has not yet been needed in a live run.
+- UC6 leaves "Can our data be stored in Canada?" open in 5 of 6 runs, although the overview names the only two regions. This is cautious, not unsafe.
 - Phase 6a found that a vendor with no documents at all could not be sent for review (`rg-11a`), because the draft had nothing to cite. Fixed in code on 2026-12-24; the failed run stays in the sample.
 - Persona sign-in is for local demos: anyone on this computer can pick any role.
 - The injection warning is a pattern match and misses unfamiliar wording. It is a reviewer hint only.

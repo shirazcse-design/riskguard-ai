@@ -8,7 +8,7 @@ An agentic enterprise risk management platform: vendor risk assessment, scoring,
 |---|---|
 | UC1 Vendor risk assessment | Rules, then a Foundry agent for evidence the rules cannot read |
 | UC2 Risk scoring | Rules, with an ML tier that can only raise concern |
-| UC3 Monitoring | Rules for events; Isolation Forest flags unusual activity |
+| UC3 Monitoring | Runs every 24 hours; rules for events, Isolation Forest flags unusual activity |
 | UC4 AI agent governance | Rules against a versioned standard, including RiskGuard's own agents |
 | UC5 Remediation planning | A Foundry agent drafts; code sets the dates |
 | UC6 Security questionnaires | A Foundry agent answers from approved text or asks a follow-up |

@@ -32,6 +32,7 @@ from riskguard.usecases.acceptance.requests import (
     request_acceptance,
 )
 from riskguard.usecases.agent_governance.service import assess_agent, own_manifests
+from riskguard.usecases.monitoring.schedule import MonitoringSchedule
 from riskguard.usecases.monitoring.service import Alert, open_reassessment, run_monitoring
 from riskguard.usecases.questionnaire.service import answer_questionnaire
 from riskguard.usecases.remediation.service import (
@@ -61,8 +62,9 @@ def _context(user: Principal, scope_id: str) -> RequestContext:
 
 
 def add_routes(
-    app: FastAPI, store: Store, rag: RagService, tracer: Tracer, live: Mapping[str, Callable]
-) -> None:
+    app: FastAPI, store: Store, rag: RagService, tracer: Tracer, live: Mapping[str, Callable],
+    schedule: MonitoringSchedule | None = None,
+) -> None:  # fmt: skip
     for manifest in own_manifests():  # RiskGuard's agents are governed like any other
         ident = manifest.agent_id
         store.save_item(TENANT, "manifest", ident, ident, manifest.model_dump_json())
@@ -121,6 +123,7 @@ def add_routes(
         alerts = sorted(items(user, "alert"), key=lambda a: a["first_seen"], reverse=True)
         return {
             "as_of": LAST_WEEK.isoformat(),
+            "schedule": schedule.status(utcnow()) if schedule else None,
             "vendors": names,
             "alerts": [{**a, "vendor": names.get(a["vendor_id"], a["vendor_id"])} for a in alerts],
         }

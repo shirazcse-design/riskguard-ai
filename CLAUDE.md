@@ -33,10 +33,11 @@ Agentic enterprise risk management MVP for an AI Product Manager portfolio. Sepa
 .venv/bin/python -m riskguard.datagen.build --check   # datasets match their generators
 .venv/bin/python -m riskguard.evals.phase2            # offline baselines; --paid shows an estimate
 .venv/bin/python -m riskguard.evals.phase5            # UC3-UC6 baselines, free
+.venv/bin/python -m riskguard.evals.usecases          # UC5-UC7 quality; --confirm-paid runs what is missing
 .venv/bin/python -m riskguard.usecases.monitoring.service   # one UC3 monitoring run, safe to repeat
 .venv/bin/python -m riskguard.evals.trace_sample      # Analyze: runs to label; --confirm-paid runs them
 .venv/bin/python -m riskguard.evals.labeling_page     # write the labeling page; --import FILE --reviewer NAME
-.venv/bin/python -m riskguard.app            # API + dashboard, recorded runs only; --live allows paid runs
+.venv/bin/python -m riskguard.app            # API + dashboard, recorded runs only; --live allows paid runs; monitors every 24 h
 .venv/bin/python -m riskguard.agents.foundry           # compare agents with Foundry; --publish creates versions
 .venv/bin/python -m riskguard.usecases.assessment.service --case rg-06c   # UC1; --confirm-paid runs it
 .venv/bin/python -m riskguard.observability.monitoring  # Langfuse health check; exits 1 on an alert

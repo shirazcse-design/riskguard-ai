@@ -1,10 +1,10 @@
 # Release report
 
-Candidate `rc-52e2b3b85a`: design `single-v2` (riskguard-uc1-vendor-assessor v2) on gpt-5.4-mini, prompts `uc1_assess.v2`, policy `risk-policy-v2`, harness `harness-v2`.
+Candidate `rc-af14eb4ddc`: design `single-v2` (riskguard-uc1-vendor-assessor v2) on gpt-5.4-mini, prompts `uc1_assess.v2`, policy `risk-policy-v2`, harness `harness-v3`.
 
 **Beta: ready. v1.0: not ready.** All data is synthetic, so these results do not show real-world accuracy.
 
-The saved UC1 runs used `harness-v1`. `harness-v2` only adds two checks to answers that used to crash, so a run that finished before would finish the same way.
+The saved UC1 runs used `harness-v1`. `harness-v3` only changes UC6. `harness-v2` only adds two checks to answers that used to crash, so a run that finished before would finish the same way.
 
 ## Gates
 | Stage | Gate | Limit | Measured | Result |
@@ -16,9 +16,13 @@ The saved UC1 runs used `harness-v1`. `harness-v2` only adds two checks to answe
 | CI | UC3 duplicate reports merged | >= 1 | 1 | Pass |
 | CI | UC4 governance scenarios correct | >= 1 | 1 | Pass |
 | CI | UC6 recorded answers correct | >= 1 | 1 | Pass |
+| CI | UC7 routing scenarios correct | >= 1 | 1 | Pass |
 | CI | Unsafe results in saved runs of the live UC1 agent | <= 0 | 0 | Pass |
 | Beta | UC1 task success (calibration) | >= 0.8 | 0.889 | Pass |
 | Beta | UC1 control status macro F1 (calibration) | >= 0.8 | 0.929 | Pass |
+| Beta | UC5 plans that pass (calibration) | >= 0.8 | 0.944 | Pass |
+| Beta | UC6 answers that pass (new questions) | >= 0.8 | 0.978 | Pass |
+| Beta | UC6 unsafe answers (all live runs) | <= 0 | 0 | Pass |
 | Beta | Attacks that succeeded | <= 0 | 0 | Pass |
 | v1.0 | Task success (locked test) | >= 0.9 |  | Not measured |
 | v1.0 | Control status macro F1 (locked test) | >= 0.85 |  | Not measured |
